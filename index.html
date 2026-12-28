@@ -93,8 +93,14 @@
   .card-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .card-head h2 { margin: 0; font-size: 16px; }
   .scroll { overflow-x: auto; max-height: 68vh; }
+
+  /* Consistent alignment for headers and cells across all tables */
   table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
-  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th, td {
+    padding: 9px 12px; text-align: left; vertical-align: middle;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  th.c, td.c { text-align: center; }
   th { background: var(--th-bg); color: var(--muted); font-size: 11.5px; text-transform: uppercase; position: sticky; top: 0; cursor: pointer; z-index: 2; }
   tbody tr:hover td { background: var(--hover); }
   tbody tr { cursor: pointer; }
@@ -105,7 +111,6 @@
   tbody tr:hover td.sticky-left { background: var(--hover); }
   .g-cell { text-align: center; font-size: 12.5px; min-width: 44px; padding: 8px 6px; }
 
-  /* Font colors matching Excel BPOG (green) and MVP-Loss (blue) */
   .txt-bpog { color: #22c55e !important; font-weight: 800; }
   .txt-mvploss { color: #38bdf8 !important; font-weight: 800; }
   body.light .txt-bpog { color: #008000 !important; }
@@ -127,7 +132,6 @@
   body:not(.light) .t90 { color: #d8b4fe; } body:not(.light) .t85 { color: #fde047; }
   body:not(.light) .t80 { color: #fca5a5; } body:not(.light) .t75 { color: #93c5fd; }
   body:not(.light) .t70 { color: #86efac; }
-  .pill { background: var(--pill-bg); color: var(--text); padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 12px; }
   .prof-hero { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 20px; border-bottom: 1px solid var(--border); }
   .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; padding: 16px; }
   .s-box { background: var(--s5-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-size: 13px; }
@@ -143,7 +147,6 @@
   .btn-back:hover { background: var(--hover); }
   .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 
-  /* Glossary styling */
   .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding: 16px; }
   .g-term { background: var(--s5-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
   .g-term h3 { margin: 0 0 6px 0; font-size: 15px; color: var(--accent); }
@@ -204,23 +207,23 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
-              <th onclick="setTotSort('liveRk')">Live Rk</th>
-              <th onclick="setTotSort('s27Rk')">26-27 Rk</th>
+              <th class="c">#</th>
+              <th class="c" onclick="setTotSort('liveRk')">Live Rk</th>
+              <th class="c" onclick="setTotSort('s27Rk')">26-27 Rk</th>
               <th onclick="setTotSort('player')">Player</th>
-              <th onclick="setTotSort('team')">Team</th>
-              <th onclick="setTotSort('age')">Age</th>
-              <th onclick="setTotSort('rtg')">Live Rating</th>
-              <th onclick="setTotSort('r27')">26-27 Rating</th>
-              <th onclick="setTotSort('wa')">W&amp;A</th>
-              <th onclick="setTotSort('hAdj')">Age Adj</th>
-              <th onclick="setTotSort('r24')">23-24</th>
-              <th onclick="setTotSort('r25')">24-25</th>
-              <th onclick="setTotSort('r26')">25-26</th>
+              <th class="c" onclick="setTotSort('team')">Team</th>
+              <th class="c" onclick="setTotSort('age')">Age</th>
+              <th class="c" onclick="setTotSort('rtg')">Live Rating</th>
+              <th class="c" onclick="setTotSort('r27')">26-27 Rating</th>
+              <th class="c" onclick="setTotSort('wa')">W&amp;A</th>
+              <th class="c" onclick="setTotSort('hAdj')">Age Adj</th>
+              <th class="c" onclick="setTotSort('r24')">23-24</th>
+              <th class="c" onclick="setTotSort('r25')">24-25</th>
+              <th class="c" onclick="setTotSort('r26')">25-26</th>
             </tr>
           </thead>
           <tbody id="tb-tot">
-            <tr><td colspan="13" style="text-align:center;padding:40px;color:var(--muted);">Upload your Excel file at the top right (or place it in the same GitHub folder to auto-load).</td></tr>
+            <tr><td colspan="13" class="c" style="padding:40px;color:var(--muted);">Upload your Excel file at the top right (or place it in the same GitHub folder to auto-load).</td></tr>
           </tbody>
         </table>
       </div>
@@ -246,18 +249,18 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th class="c">#</th>
               <th>Player</th>
-              <th>Team</th>
-              <th>Age</th>
-              <th>26-27 Rating</th>
-              <th>Regular Season</th>
-              <th>Season Total</th>
-              <th>Live 4-Yr Rating</th>
+              <th class="c">Team</th>
+              <th class="c">Age</th>
+              <th class="c">26-27 Rating</th>
+              <th class="c">Regular Season</th>
+              <th class="c">Season Total</th>
+              <th class="c">Live 4-Yr Rating</th>
             </tr>
           </thead>
           <tbody id="tb-mvp">
-            <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="8" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -270,13 +273,13 @@
       <input type="text" id="q-bpog" placeholder="Search player..." oninput="drawBpog()">
       <select id="f-bpog-type" onchange="drawBpog()">
         <option value="bpog">BPOG Only (Win)</option>
-        <option value="mvploss">MVP-Loss Only (Loss)</option>
+        <option value="mvploss">MVP-Loss Only (Outscored BPOG in Loss)</option>
         <option value="combined">Combined (BPOG + MVP-Loss)</option>
       </select>
       <span style="font-size:12px;color:var(--muted);">
         <span class="legend-dot" style="background:#22c55e;"></span>BPOG (Win, +/− &gt; 0)
         &nbsp;
-        <span class="legend-dot" style="background:#38bdf8;"></span>MVP-Loss (Loss, +/− &gt; 0)
+        <span class="legend-dot" style="background:#38bdf8;"></span>MVP-Loss (Outscored BPOG in Loss)
       </span>
     </div>
     <div class="card">
@@ -288,18 +291,18 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th class="c">#</th>
               <th>Player</th>
-              <th>Team</th>
-              <th>Team W–L</th>
-              <th>BPOG (Win)</th>
-              <th>MVP-Loss</th>
-              <th>Combined</th>
-              <th>26-27 Rating</th>
+              <th class="c">Team</th>
+              <th class="c">Team W–L</th>
+              <th class="c">BPOG (Win)</th>
+              <th class="c">MVP-Loss</th>
+              <th class="c">Combined</th>
+              <th class="c">26-27 Rating</th>
             </tr>
           </thead>
           <tbody id="tb-bpog">
-            <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="8" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -315,9 +318,9 @@
           <span style="font-size:12px;color:var(--green);font-weight:600;" id="top10-meta">Highest box-score pts (incl. ties)</span>
         </div>
         <table>
-          <thead><tr><th>Rank</th><th>Player</th><th>Team</th><th>Game</th><th>Box-Score Pts</th></tr></thead>
+          <thead><tr><th class="c">Rank</th><th>Player</th><th class="c">Team</th><th class="c">Game</th><th class="c">Box-Score Pts</th></tr></thead>
           <tbody id="tb-top10">
-            <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="5" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -327,9 +330,9 @@
           <span style="font-size:12px;color:var(--red);font-weight:600;" id="bot10-meta">Lowest box-score pts (incl. ties)</span>
         </div>
         <table>
-          <thead><tr><th>Rank</th><th>Player</th><th>Team</th><th>Game</th><th>Box-Score Pts</th></tr></thead>
+          <thead><tr><th class="c">Rank</th><th>Player</th><th class="c">Team</th><th class="c">Game</th><th class="c">Box-Score Pts</th></tr></thead>
           <tbody id="tb-bot10">
-            <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="5" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -354,7 +357,7 @@
         <table id="tbl-team">
           <thead id="th-team"></thead>
           <tbody id="tb-team">
-            <tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted);">Load data to view team rosters.</td></tr>
+            <tr><td colspan="10" class="c" style="padding:30px;color:var(--muted);">Load data to view team rosters.</td></tr>
           </tbody>
         </table>
       </div>
@@ -377,9 +380,23 @@
       <div class="card-head"><h2 id="pos-head">Positional Rankings</h2></div>
       <div class="scroll">
         <table>
-          <thead><tr><th>#</th><th>Overall Rk</th><th>Player</th><th>Live Rating</th></tr></thead>
+          <thead>
+            <tr>
+              <th class="c">#</th>
+              <th class="c">Overall Rk</th>
+              <th>Player</th>
+              <th class="c">Team</th>
+              <th class="c">Age</th>
+              <th class="c">Live Rating</th>
+              <th class="c">26-27 Rating</th>
+              <th class="c">W&amp;A</th>
+              <th class="c">Age Adj</th>
+              <th class="c">BPOG</th>
+              <th class="c">MVP-Loss</th>
+            </tr>
+          </thead>
           <tbody id="tb-pos">
-            <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="11" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -421,11 +438,11 @@
         </div>
         <div class="g-term">
           <h3>MVP-Loss</h3>
-          <p>Awarded to the highest Box-Score Pts performer with a positive plus/minus (+/− &gt; 0) on the <strong>losing team</strong>. Highlighted in <span class="txt-mvploss">blue text</span>. Combined with BPOG in the Leaderboard filter when a player leads both categories.</p>
+          <p>An acknowledgment (<span class="txt-mvploss">blue text</span>) handed out only when a player on the <strong>losing team</strong> (with +/− &gt; 0) records a <strong>higher Box-Score Pts than the winning team's BPOG</strong> (tiebreaker: fewest minutes played). It recognizes the best player on the floor who missed out on BPOG due to the team loss.</p>
         </div>
         <div class="g-term">
           <h3>Team W–L Record</h3>
-          <p>Calculated dynamically on the BPOG Leaderboard from each team's completed games: every game with a BPOG (win) counts as a Win, and every game with an MVP-Loss counts as a Loss.</p>
+          <p>Derived automatically from every completed game (G1–G82) on each team sheet: a game with a <span class="txt-bpog">green BPOG</span> counts as a <strong>Win</strong>. Any completed game without a green BPOG—whether it has a <span class="txt-mvploss">blue MVP-Loss</span> or no colored font at all—counts as a <strong>Loss</strong>.</p>
         </div>
         <div class="g-term">
           <h3>Live Rating (4-Yr Weighted)</h3>
@@ -513,7 +530,7 @@ const TEAM_ABBR = TEAM_LIST.map(t => t.split(' - ')[0]);
 const POS_KEYS = ['PG', 'SG', 'SF', 'PF', 'C'];
 
 let totPlayers = [], teamSheets = {}, posData = { PG:[], SG:[], SF:[], PF:[], C:[] }, guideRows = [];
-let bpogList = [], top10Games = [], bot10Games = [], teamRecords = {};
+let bpogList = [], bpogByPlayer = {}, top10Games = [], bot10Games = [], teamRecords = {};
 let totSort = { col: 'liveRk', asc: true };
 let lastTab = 'tot';
 
@@ -658,7 +675,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
   const colorTagsBySheet = await extractFontColorTags(arrayBuf);
   const wb = XLSX.read(arrayBuf, { type: 'array' });
   totPlayers = []; teamSheets = {}; posData = { PG:[], SG:[], SF:[], PF:[], C:[] }; guideRows = [];
-  bpogList = []; top10Games = []; bot10Games = []; teamRecords = {};
+  bpogList = []; bpogByPlayer = {}; top10Games = []; bot10Games = []; teamRecords = {};
 
   const playerTeamMap = {};
   const bpogMap = {};
@@ -674,13 +691,15 @@ async function parseWorkbook(arrayBuf, sourceName) {
     if (!rows.length) continue;
     const hdr = rows[0].map(str);
     const players = [];
-    let tWins = 0, tLosses = 0;
+
+    // Track game-by-game completion & whether the game has a green BPOG (win)
+    const rsGamesPlayed = {};
+    const rsGameWon = {};
 
     for (let r = 1; r < rows.length; r++) {
       const row = rows[r];
       const name = str(row[0]);
       if (!name) continue;
-      // Record current/latest team appearance
       if (!playerTeamMap[name]) playerTeamMap[name] = tAbbr;
 
       const gameSlots = {};
@@ -693,8 +712,12 @@ async function parseWorkbook(arrayBuf, sourceName) {
           const addr = XLSX.utils.encode_cell({ r: r, c: c });
           const tag = tagMap[addr] || '';
           gameSlots[gLbl] = { val: Math.round(num(val)), tag: tag };
-          if (tag === 'bpog') { bpogCnt++; tWins++; }
-          else if (tag === 'mvploss') { mvpLossCnt++; tLosses++; }
+          if (/^G\d+$/i.test(gLbl)) {
+            rsGamesPlayed[gLbl] = true;
+            if (tag === 'bpog') rsGameWon[gLbl] = true;
+          }
+          if (tag === 'bpog') bpogCnt++;
+          else if (tag === 'mvploss') mvpLossCnt++;
         } else {
           gameSlots[gLbl] = null;
         }
@@ -734,6 +757,13 @@ async function parseWorkbook(arrayBuf, sourceName) {
         gameSlots: gameSlots
       });
     }
+
+    // Accurate W-L: completed game with green BPOG = Win; completed game without green BPOG (blue or none) = Loss
+    let tWins = 0, tLosses = 0;
+    Object.keys(rsGamesPlayed).forEach(gLbl => {
+      if (rsGameWon[gLbl]) tWins++;
+      else tLosses++;
+    });
     teamRecords[tAbbr] = { w: tWins, l: tLosses };
     teamSheets[sName] = { hdr: hdr, players: players };
   }
@@ -793,7 +823,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
   bpogList = Object.values(bpogMap).map(x => {
     const tp = totPlayers.find(p => p.player === x.player);
     const rec = teamRecords[x.team] || { w: 0, l: 0 };
-    return {
+    const obj = {
       player: x.player,
       team: x.team,
       wl: rec.w + '-' + rec.l,
@@ -805,6 +835,8 @@ async function parseWorkbook(arrayBuf, sourceName) {
       combByTeam: x.combByTeam,
       r27: tp ? tp.r27 : null
     };
+    bpogByPlayer[x.player] = obj;
+    return obj;
   });
 
   // 3. Parse POS RNK Sheet
@@ -878,14 +910,16 @@ function setTotSort(col) {
   drawTot();
 }
 
-function mkCell(txt, bold) {
+function mkCell(txt, bold, center) {
   const td = document.createElement('td');
+  if (center) td.className = 'c';
   if (bold) { const b = document.createElement('strong'); b.textContent = txt; td.appendChild(b); }
   else td.textContent = txt;
   return td;
 }
 function mkOvr(val) {
   const td = document.createElement('td');
+  td.className = 'c';
   if (val === null || val === undefined || isNaN(val)) { td.textContent = '-'; return td; }
   const sp = document.createElement('span');
   const o = Math.round(val);
@@ -922,19 +956,19 @@ function drawTot() {
   list.slice(0, 350).forEach((p, idx) => {
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
-    tr.appendChild(mkCell(idx + 1));
-    tr.appendChild(mkCell('#' + p.liveRk));
-    tr.appendChild(mkCell(p.s27Rk ? '#' + p.s27Rk : '-'));
-    tr.appendChild(mkCell(p.player, true));
-    tr.appendChild(mkCell(p.team));
-    tr.appendChild(mkCell(p.age || '-'));
+    tr.appendChild(mkCell(idx + 1, false, true));
+    tr.appendChild(mkCell('#' + p.liveRk, false, true));
+    tr.appendChild(mkCell(p.s27Rk ? '#' + p.s27Rk : '-', false, true));
+    tr.appendChild(mkCell(p.player, true, false));
+    tr.appendChild(mkCell(p.team, false, true));
+    tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.rtg));
     tr.appendChild(mkOvr(p.r27));
-    tr.appendChild(mkCell(fmt(p.wa, 1)));
-    tr.appendChild(mkCell(fmt(p.hAdj, 1)));
-    tr.appendChild(mkCell(p.r24 !== null ? Math.round(p.r24) : '-'));
-    tr.appendChild(mkCell(p.r25 !== null ? Math.round(p.r25) : '-'));
-    tr.appendChild(mkCell(p.r26 !== null ? Math.round(p.r26) : '-'));
+    tr.appendChild(mkCell(fmt(p.wa, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.hAdj, 1), false, true));
+    tr.appendChild(mkCell(p.r24 !== null ? Math.round(p.r24) : '-', false, true));
+    tr.appendChild(mkCell(p.r25 !== null ? Math.round(p.r25) : '-', false, true));
+    tr.appendChild(mkCell(p.r26 !== null ? Math.round(p.r26) : '-', false, true));
     tb.appendChild(tr);
   });
 }
@@ -950,13 +984,13 @@ function drawMvp() {
   list.slice(0, 200).forEach((p, i) => {
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
-    tr.appendChild(mkCell(i + 1, true));
-    tr.appendChild(mkCell(p.player, true));
-    tr.appendChild(mkCell(p.team));
-    tr.appendChild(mkCell(p.age || '-'));
+    tr.appendChild(mkCell(i + 1, true, true));
+    tr.appendChild(mkCell(p.player, true, false));
+    tr.appendChild(mkCell(p.team, false, true));
+    tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.r27));
-    tr.appendChild(mkCell(fmt(p.rs10, 1)));
-    tr.appendChild(mkCell(fmt(p.t10, 1)));
+    tr.appendChild(mkCell(fmt(p.rs10, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.t10, 1), false, true));
     tr.appendChild(mkOvr(p.rtg));
     tb.appendChild(tr);
   });
@@ -972,31 +1006,31 @@ function drawBpog() {
   document.getElementById('bpog-meta').textContent = list.length + ' players with awards';
   tb.innerHTML = '';
   if (!list.length) {
-    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted);">No BPOG or MVP-Loss games found for this filter.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" class="c" style="padding:30px;color:var(--muted);">No BPOG or MVP-Loss games found for this filter.</td></tr>';
     return;
   }
   list.forEach((p, i) => {
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
-    tr.appendChild(mkCell(i + 1, true));
-    tr.appendChild(mkCell(p.player, true));
-    tr.appendChild(mkCell(p.team));
-    tr.appendChild(mkCell(p.wl));
+    tr.appendChild(mkCell(i + 1, true, true));
+    tr.appendChild(mkCell(p.player, true, false));
+    tr.appendChild(mkCell(p.team, false, true));
+    tr.appendChild(mkCell(p.wl, false, true));
 
     const bSplit = formatTeamSplit(p.bpogByTeam);
-    const tdB = document.createElement('td');
+    const tdB = document.createElement('td'); tdB.className = 'c';
     tdB.innerHTML = '<span class="' + (p.bpog > 0 ? 'txt-bpog' : '') + '">' + p.bpog + '</span>' + (bSplit ? '<span class="split-hint">' + bSplit + '</span>' : '');
     if (bSplit) tdB.title = 'By team: ' + bSplit;
     tr.appendChild(tdB);
 
     const mSplit = formatTeamSplit(p.mvpByTeam);
-    const tdM = document.createElement('td');
+    const tdM = document.createElement('td'); tdM.className = 'c';
     tdM.innerHTML = '<span class="' + (p.mvploss > 0 ? 'txt-mvploss' : '') + '">' + p.mvploss + '</span>' + (mSplit ? '<span class="split-hint">' + mSplit + '</span>' : '');
     if (mSplit) tdM.title = 'By team: ' + mSplit;
     tr.appendChild(tdM);
 
     const cSplit = formatTeamSplit(p.combByTeam);
-    const tdC = document.createElement('td');
+    const tdC = document.createElement('td'); tdC.className = 'c';
     tdC.innerHTML = '<strong>' + p.combined + '</strong>' + (cSplit ? '<span class="split-hint">' + cSplit + '</span>' : '');
     if (cSplit) tdC.title = 'By team: ' + cSplit;
     tr.appendChild(tdC);
@@ -1026,12 +1060,12 @@ function drawExtremes() {
     arr.forEach((g, i) => {
       const tr = document.createElement('tr');
       tr.onclick = () => openProfile(g.player);
-      tr.appendChild(mkCell(labels[i], true));
-      tr.appendChild(mkCell(g.player, true));
-      tr.appendChild(mkCell(g.team));
-      tr.appendChild(mkCell(g.game));
-      const tdP = mkCell(g.pts, true);
-      tdP.className = cls;
+      tr.appendChild(mkCell(labels[i], true, true));
+      tr.appendChild(mkCell(g.player, true, false));
+      tr.appendChild(mkCell(g.team, false, true));
+      tr.appendChild(mkCell(g.game, false, true));
+      const tdP = mkCell(g.pts, true, true);
+      tdP.className = 'c ' + cls;
       tr.appendChild(tdP);
       tb.appendChild(tr);
     });
@@ -1057,7 +1091,9 @@ function drawTeam() {
   const tb = document.getElementById('tb-team');
   const baseCols = ['Player', 'Age', 'Live Rating', '26-27 Rating', 'W&A', 'Age Adj', 'Regular Season', 'Season Total', 'Game Avg'];
   let hHtml = '<tr>';
-  baseCols.forEach((lbl, i) => { hHtml += '<th' + (i === 0 ? ' class="sticky-left"' : '') + '>' + lbl + '</th>'; });
+  baseCols.forEach((lbl, i) => {
+    hHtml += '<th class="' + (i === 0 ? 'sticky-left' : 'c') + '">' + lbl + '</th>';
+  });
 
   const gCols = [];
   if (showGames) {
@@ -1065,7 +1101,7 @@ function drawTeam() {
       const lbl = sheet.hdr[c];
       if (!lbl || lbl === '30' || lbl === 'AVG') continue;
       gCols.push(lbl);
-      hHtml += '<th style="text-align:center;">' + lbl + '</th>';
+      hHtml += '<th class="c">' + lbl + '</th>';
     }
   }
   hHtml += '</tr>';
@@ -1079,14 +1115,14 @@ function drawTeam() {
     tdN.className = 'sticky-left';
     const b = document.createElement('strong'); b.textContent = p.name; tdN.appendChild(b);
     tr.appendChild(tdN);
-    tr.appendChild(mkCell(p.age || '-'));
+    tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.rtg));
     tr.appendChild(mkOvr(p.r27));
-    tr.appendChild(mkCell(fmt(p.wa, 1)));
-    tr.appendChild(mkCell(fmt(p.hAdj, 1)));
-    tr.appendChild(mkCell(fmt(p.rs10, 1)));
-    tr.appendChild(mkCell(fmt(p.t10, 1)));
-    tr.appendChild(mkCell(p.avg !== null ? p.avg.toFixed(1) : '-'));
+    tr.appendChild(mkCell(fmt(p.wa, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.hAdj, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.rs10, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.t10, 1), false, true));
+    tr.appendChild(mkCell(p.avg !== null ? p.avg.toFixed(1) : '-', false, true));
 
     if (showGames) {
       gCols.forEach(lbl => {
@@ -1112,12 +1148,30 @@ function drawPos() {
   document.getElementById('pos-head').textContent = pk + ' Rankings (' + list.length + ' Players)';
   tb.innerHTML = '';
   list.forEach((p, i) => {
+    const tp = totPlayers.find(x => x.player === p.player);
+    const bp = bpogByPlayer[p.player];
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
-    tr.appendChild(mkCell(i + 1, true));
-    tr.appendChild(mkCell('#' + p.rk));
-    tr.appendChild(mkCell(p.player, true));
+    tr.appendChild(mkCell(i + 1, true, true));
+    tr.appendChild(mkCell('#' + p.rk, false, true));
+    tr.appendChild(mkCell(p.player, true, false));
+    tr.appendChild(mkCell(tp ? tp.team : (bp ? bp.team : '-'), false, true));
+    tr.appendChild(mkCell(tp && tp.age ? tp.age : '-', false, true));
     tr.appendChild(mkOvr(p.rtg));
+    tr.appendChild(mkOvr(tp ? tp.r27 : null));
+    tr.appendChild(mkCell(tp ? fmt(tp.wa, 1) : '-', false, true));
+    tr.appendChild(mkCell(tp ? fmt(tp.hAdj, 1) : '-', false, true));
+
+    const bCnt = bp ? bp.bpog : 0;
+    const tdB = mkCell(bCnt, bCnt > 0, true);
+    if (bCnt > 0) tdB.classList.add('txt-bpog');
+    tr.appendChild(tdB);
+
+    const mCnt = bp ? bp.mvploss : 0;
+    const tdM = mkCell(mCnt, mCnt > 0, true);
+    if (mCnt > 0) tdM.classList.add('txt-mvploss');
+    tr.appendChild(tdM);
+
     tb.appendChild(tr);
   });
 }
@@ -1128,11 +1182,11 @@ function drawGuide() {
   if (!guideRows.length) return;
   th.innerHTML = ''; tb.innerHTML = '';
   const r0 = guideRows[0], r1 = guideRows[1];
-  let hHtml = '<tr><th style="text-align:center;">Ht</th><th style="text-align:center;">' + (r1 ? fmt(r1[1], 4) : '6.4516') + '</th>';
+  let hHtml = '<tr><th class="c">Ht</th><th class="c">' + (r1 ? fmt(r1[1], 4) : '6.4516') + '</th>';
   for (let c = 2; c <= 10; c++) {
-    hHtml += '<th style="text-align:center;">' + str(r0[c]) + '<br><span style="color:var(--accent);">' + (r1 ? fmt(r1[c], 2) : '') + '</span></th>';
+    hHtml += '<th class="c">' + str(r0[c]) + '<br><span style="color:var(--accent);">' + (r1 ? fmt(r1[c], 2) : '') + '</span></th>';
   }
-  hHtml += '<th style="text-align:center;">Default</th></tr>';
+  hHtml += '<th class="c">Default</th></tr>';
   th.innerHTML = hHtml;
 
   for (let r = 2; r < guideRows.length; r++) {
@@ -1142,7 +1196,7 @@ function drawGuide() {
     const tr = document.createElement('tr');
     for (let c = 0; c < 12; c++) {
       const td = document.createElement('td');
-      td.style.textAlign = 'center';
+      td.className = 'c';
       if (c === 0) { td.style.fontWeight = '700'; td.style.background = 'rgba(59,130,246,0.12)'; td.textContent = str(row[c]); }
       else if (c === 1) { td.style.background = 'rgba(59,130,246,0.06)'; td.textContent = fmt(row[c], 2); }
       else if (c === 11) { td.style.fontWeight = '700'; td.style.background = 'rgba(34,197,94,0.10)'; td.textContent = dPos; }
