@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-27 Live NBA Season Ratings</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --hover: #222631; --border: #2a2f3d;
+    --header-bg: rgba(20, 23, 31, 0.96); --input-bg: #0f1115; --th-bg: #12151c;
+    --s5-bg: #10131a; --pill-bg: #262b38;
+    --accent: #f97316; --green: #22c55e; --red: #ef4444; --text: #f3f4f6; --muted: #9ca3af;
+    --body-grad:
+      radial-gradient(circle at 12% 10%, rgba(249, 115, 22, 0.16), transparent 36%),
+      radial-gradient(circle at 88% 85%, rgba(59, 130, 246, 0.14), transparent 38%),
+      linear-gradient(135deg, #0b0e14 0%, #121722 50%, #0d1017 100%);
+  }
+  body.light {
+    --bg: #f3f4f6; --card: #ffffff; --hover: #f1f5f9; --border: #d1d5db;
+    --header-bg: rgba(255, 255, 255, 0.97); --input-bg: #f9fafb; --th-bg: #eef2f6;
+    --s5-bg: #f8fafc; --pill-bg: #e5e7eb;
+    --accent: #ea580c; --green: #16a34a; --red: #dc2626; --text: #111827; --muted: #4b5563;
+    --body-grad:
+      radial-gradient(circle at 12% 10%, rgba(249, 115, 22, 0.10), transparent 38%),
+      radial-gradient(circle at 88% 85%, rgba(59, 130, 246, 0.10), transparent 38%),
+      linear-gradient(135deg, #f8fafc 0%, #eef2f6 50%, #f1f5f9 100%);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif; margin: 0; color: var(--text);
+    background: var(--body-grad); background-attachment: fixed; min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+  .sticky-top {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  header {
+    background: var(--header-bg); border-bottom: 3px solid var(--accent); padding: 14px 28px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  header h1 span { color: var(--accent); }
+  .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn-theme {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .btn-theme:hover { background: var(--hover); }
+  .upload-box {
+    display: flex; align-items: center; gap: 12px; background: var(--input-bg);
+    padding: 6px 12px; border-radius: 8px; border: 1px dashed var(--accent);
+  }
+  .btn-upload {
+    background: var(--accent); color: #fff; padding: 7px 14px; border-radius: 6px;
+    font-weight: bold; font-size: 13px; cursor: pointer; border: none;
+  }
+  nav { background: var(--header-bg); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; }
+  .tab {
+    background: none; border: none; color: var(--muted); padding: 12px 16px;
+    font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .wrap { width: 100%; max-width: 1280px; margin: 18px auto; padding: 0 20px; transition: max-width 0.15s ease; }
+  .wrap.wide-view { max-width: 1620px; padding: 0 28px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    max-width: 1240px; margin: 0 auto 16px auto;
+  }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .kpi small { color: var(--muted); text-transform: uppercase; font-size: 11px; }
+  .kpi strong { display: block; font-size: 20px; margin-top: 3px; }
+  .kpi span { font-size: 12px; color: var(--accent); }
+  .bar {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  input[type="text"], select {
+    background: var(--input-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 6px; font-size: 14px;
+  }
+  input[type="text"] { flex: 1; min-width: 200px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+  .card-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .card-head h2 { margin: 0; font-size: 16px; }
+  .scroll { overflow-x: auto; max-height: 68vh; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--th-bg); color: var(--muted); font-size: 11.5px; text-transform: uppercase; position: sticky; top: 0; cursor: pointer; z-index: 2; }
+  tbody tr:hover td { background: var(--hover); }
+  tbody tr { cursor: pointer; }
+
+  .former-row td { background: rgba(239, 68, 68, 0.08); }
+  .former-badge {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.45);
+  }
+  .sticky-left { position: sticky; left: 0; z-index: 3; background: var(--card); border-right: 2px solid var(--accent); }
+  th.sticky-left { z-index: 5; background: var(--th-bg); }
+  tbody tr:hover td.sticky-left { background: var(--hover); }
+  .g-cell { text-align: center; font-size: 12px; min-width: 44px; padding: 8px 6px; }
+
+  .ovr { display: inline-block; min-width: 34px; text-align: center; padding: 3px 6px; border-radius: 5px; font-weight: 800; }
+  .t90 { background: rgba(168,85,247,0.2); color: #9333ea; border: 1px solid #a855f7; }
+  .t85 { background: rgba(234,179,8,0.2); color: #b45309; border: 1px solid #eab308; }
+  .t80 { background: rgba(239,68,68,0.2); color: #dc2626; border: 1px solid #ef4444; }
+  .t75 { background: rgba(59,130,246,0.2); color: #2563eb; border: 1px solid #3b82f6; }
+  .t70 { background: rgba(34,197,94,0.2); color: #16a34a; border: 1px solid #22c55e; }
+  .t60 { background: rgba(156,163,175,0.18); color: var(--text); border: 1px solid #6b7280; }
+  body:not(.light) .t90 { color: #d8b4fe; } body:not(.light) .t85 { color: #fde047; }
+  body:not(.light) .t80 { color: #fca5a5; } body:not(.light) .t75 { color: #93c5fd; }
+  body:not(.light) .t70 { color: #86efac; }
+  .pill { background: var(--pill-bg); color: var(--text); padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+  .prof-hero { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 20px; border-bottom: 1px solid var(--border); }
+  .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; padding: 16px; }
+  .s-box { background: var(--s5-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-size: 13px; }
+  .s-box h4 { margin: 0 0 8px 0; color: var(--accent); font-size: 14px; }
+  .seg-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+  .seg-row:last-child { border-bottom: none; padding-top: 7px; font-weight: 700; }
+  .seg-row span:first-child { color: var(--muted); }
+  .seg-row:last-child span:first-child { color: var(--text); }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; padding: 16px; }
+  .game-chip { background: var(--s5-bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; text-align: center; font-size: 12px; }
+  .game-chip small { display: block; color: var(--muted); font-size: 10px; }
+  .btn-back { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  .btn-back:hover { background: var(--hover); }
+</style>
+</head>
+<body>
+
+<div class="sticky-top">
+  <header>
+    <div>
+      <h1>2026-27 <span>LIVE SEASON RATINGS</span></h1>
+      <div style="font-size:12px;color:var(--muted);">Daily Game Tracker, 4-Season Weighted RTG, 2026-27 MVP Race &amp; Team Sheets (1–30)</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn-theme" id="theme-btn" onclick="toggleTheme()">Light Mode</button>
+      <div class="upload-box">
+        <span id="status" style="font-size:13px;color:var(--muted);">Waiting for 27 RTGs.xlsx...</span>
+        <button class="btn-upload" onclick="document.getElementById('file-input').click()">Upload 27 RTGs.xlsx</button>
+        <input type="file" id="file-input" accept=".xlsx,.xls" style="display:none;">
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" onclick="showTab('tot', this)">Live Ratings (TOT)</button>
+    <button class="tab" onclick="showTab('mvp', this)">2026-27 MVP / Awards Race</button>
+    <button class="tab" onclick="showTab('teams', this)">Team Sheets (1–30)</button>
+    <button class="tab" onclick="showTab('pos', this)">Positional Rankings</button>
+    <button class="tab" onclick="showTab('guide', this)">Position Guide (AA:AL)</button>
+  </nav>
+</div>
+
+<div class="wrap" id="main-wrap">
+  <div class="kpis" id="kpi-row" style="display:none;">
+    <div class="kpi"><small>#1 Live RTG (4-Yr Weighted)</small><strong id="k-live">-</strong><span id="k-lives">-</span></div>
+    <div class="kpi"><small>#1 2026-27 MVP Rating</small><strong id="k-mvp">-</strong><span id="k-mvps">-</span></div>
+    <div class="kpi"><small>Players Tracked (TOT)</small><strong id="k-cnt">-</strong><span id="k-teams">30 Team Sheets Loaded</span></div>
+    <div class="kpi"><small>Active / Former (Teams)</small><strong id="k-af">-</strong><span>Red-highlighted = No longer on team</span></div>
+  </div>
+
+  <!-- 1. TOT LIVE RATINGS -->
+  <div id="v-tot" class="view active">
+    <div class="bar">
+      <input type="text" id="q-tot" placeholder="Search player name..." oninput="drawTot()">
+      <select id="f-tot-team" onchange="drawTot()"><option value="ALL">All Teams</option></select>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Overall Live Ratings Tracker (Click any player for game-by-game profile)</h2>
+        <span id="tot-count" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="setTotSort('rk')">Rk</th>
+              <th onclick="setTotSort('player')">Player</th>
+              <th onclick="setTotSort('team')">Team</th>
+              <th onclick="setTotSort('age')">Age</th>
+              <th onclick="setTotSort('rtg')">Live RTG</th>
+              <th onclick="setTotSort('r27')">26-27 RTG</th>
+              <th onclick="setTotSort('wa')">W&amp;A</th>
+              <th onclick="setTotSort('hAdj')">H ADJ</th>
+              <th onclick="setTotSort('r24')">23-24 (1)</th>
+              <th onclick="setTotSort('r25')">24-25 (3)</th>
+              <th onclick="setTotSort('r26')">25-26 (6)</th>
+            </tr>
+          </thead>
+          <tbody id="tb-tot">
+            <tr><td colspan="11" style="text-align:center;padding:40px;color:var(--muted);">Upload 27 RTGs.xlsx at the top right (or place it next to index.html on GitHub to auto-load).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 2026-27 MVP / AWARDS RACE -->
+  <div id="v-mvp" class="view">
+    <div class="bar">
+      <input type="text" id="q-mvp" placeholder="Search player..." oninput="drawMvp()">
+      <select id="s-mvp" onchange="drawMvp()">
+        <option value="r27">Sort by 2026-27 Season RTG — 10(27)</option>
+        <option value="t10">Sort by 2026-27 Total — T10</option>
+        <option value="rs10">Sort by Regular Season — RS10</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>2026-27 Current Season Awards Race (Strictly 2026-27 Season Only)</h2>
+        <span style="font-size:12px;color:var(--muted);">Ignores 2025-26 MVP / CPOY / 6MOY sheets</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Team</th>
+              <th>Age</th>
+              <th>26-27 RTG</th>
+              <th>RS10</th>
+              <th>T10</th>
+              <th>Live 4-Yr RTG</th>
+            </tr>
+          </thead>
+          <tbody id="tb-mvp">
+            <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted);">Load 27 RTGs.xlsx to view.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TEAM SHEETS (1-30) -->
+  <div id="v-teams" class="view">
+    <div class="bar">
+      <label style="font-size:13px;color:var(--muted);">Team Sheet:</label>
+      <select id="sel-team" onchange="drawTeam()"></select>
+      <label style="font-size:13px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="tm-hide-former" onchange="drawTeam()"> Hide Former (Red) Players
+      </label>
+      <label style="font-size:13px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="tm-show-games" onchange="drawTeam()"> Show Game-by-Game Log (G1–G82 &amp; Playoffs)
+      </label>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 id="tm-head">Team Sheet</h2>
+        <span id="tm-meta" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div class="scroll">
+        <table id="tbl-team">
+          <thead id="th-team"></thead>
+          <tbody id="tb-team">
+            <tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted);">Load 27 RTGs.xlsx to view team sheets.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. POSITIONAL RANKINGS -->
+  <div id="v-pos" class="view">
+    <div class="bar">
+      <label style="font-size:13px;color:var(--muted);">Position:</label>
+      <select id="sel-pos" onchange="drawPos()">
+        <option value="PG">Point Guards (PG)</option>
+        <option value="SG">Shooting Guards (SG)</option>
+        <option value="SF">Small Forwards (SF)</option>
+        <option value="PF">Power Forwards (PF)</option>
+        <option value="C">Centers (C)</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 id="pos-head">Positional Rankings (POS RNK Sheet)</h2></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Pos Rk</th><th>Overall Rk</th><th>Player</th><th>Live RTG</th></tr></thead>
+          <tbody id="tb-pos">
+            <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">Load 27 RTGs.xlsx to view.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. POSITION GUIDE (H Sheet AA:AL) -->
+  <div id="v-guide" class="view">
+    <div class="card">
+      <div class="card-head">
+        <h2>Position Height &amp; Weight Lookup Matrix (H Sheet — Columns AA:AL)</h2>
+        <span style="font-size:12px;color:var(--muted);">Using only the complete right-side table aligned with projections</span>
+      </div>
+      <div class="scroll" style="max-height:660px;">
+        <table style="font-size:12px;text-align:center;">
+          <thead id="th-guide"></thead>
+          <tbody id="tb-guide"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. PLAYER PROFILE -->
+  <div id="v-profile" class="view">
+    <div style="margin-bottom:12px;">
+      <button class="btn-back" onclick="goBack()">&larr; Back</button>
+    </div>
+    <div class="card">
+      <div class="prof-hero">
+        <div>
+          <h2 id="p-name" style="margin:0;font-size:26px;">Player</h2>
+          <div id="p-meta" style="font-size:14px;color:var(--muted);margin-top:4px;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="text-align:right;">
+            <small style="color:var(--muted);display:block;font-size:11px;text-transform:uppercase;">Live 4-Yr RTG</small>
+            <strong id="p-exact" style="font-size:15px;">-</strong>
+          </div>
+          <span id="p-ovr" class="ovr t90" style="font-size:26px;padding:8px 14px;">-</span>
+        </div>
+      </div>
+      <div id="p-kpis" class="prof-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>4-Season Weighted Breakdown (Weights: 1, 3, 6, 10)</h2></div>
+      <div id="p-seasons" class="prof-grid"></div>
+    </div>
+
+    <div class="card" id="p-games-card">
+      <div class="card-head">
+        <h2>2026-27 Game-by-Game Scores (G1–G82 &amp; Playoffs)</h2>
+        <span id="p-games-meta" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div id="p-games" class="games-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEAM_LIST = [
+  "ATL - Atlanta Hawks","BOS - Boston Celtics","BKN - Brooklyn Nets","CHA - Charlotte Hornets",
+  "CHI - Chicago Bulls","CLE - Cleveland Cavaliers","DAL - Dallas Mavericks","DEN - Denver Nuggets",
+  "DET - Detroit Pistons","GSW - Golden State Warriors","HOU - Houston Rockets","IND - Indiana Pacers",
+  "LAC - LA Clippers","LAL - Los Angeles Lakers","MEM - Memphis Grizzlies","MIA - Miami Heat",
+  "MIL - Milwaukee Bucks","MIN - Minnesota Timberwolves","NOP - New Orleans Pelicans","NYK - New York Knicks",
+  "OKC - Oklahoma City Thunder","ORL - Orlando Magic","PHI - Philadelphia 76ers","PHX - Phoenix Suns",
+  "POR - Portland Trail Blazers","SAC - Sacramento Kings","SAS - San Antonio Spurs","TOR - Toronto Raptors",
+  "UTA - Utah Jazz","WAS - Washington Wizards"
+];
+const TEAM_ABBR = TEAM_LIST.map(t => t.split(' - ')[0]);
+const POS_KEYS = ['PG', 'SG', 'SF', 'PF', 'C'];
+
+let totPlayers = [], teamSheets = {}, posData = { PG:[], SG:[], SF:[], PF:[], C:[] }, guideRows = [];
+let totSort = { col: 'rtg', asc: false };
+let lastTab = 'tot';
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  document.getElementById('theme-btn').textContent = isLight ? 'Dark Mode' : 'Light Mode';
+  try { localStorage.setItem('themeLive27', isLight ? 'light' : 'dark'); } catch (e) {}
+}
+(function initTheme() {
+  try {
+    if (localStorage.getItem('themeLive27') === 'light') {
+      document.body.classList.add('light');
+      document.getElementById('theme-btn').textContent = 'Dark Mode';
+    }
+  } catch (e) {}
+})();
+
+function num(v) {
+  if (v === null || v === undefined || v === '') return NaN;
+  return parseFloat(String(v).replace(/,/g, ''));
+}
+function str(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
+function fmt(v, d) {
+  const n = num(v);
+  if (isNaN(n)) return '-';
+  return d === 0 ? Math.round(n).toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function tier(o) {
+  if (o >= 90) return 't90'; if (o >= 85) return 't85'; if (o >= 80) return 't80';
+  if (o >= 75) return 't75'; if (o >= 70) return 't70'; return 't60';
+}
+
+function isRedFill(cell) {
+  if (!cell || !cell.s) return false;
+  const fg = cell.s.fgColor || (cell.s.fill && cell.s.fill.fgColor);
+  if (!fg || !fg.rgb) return false;
+  const hex = String(fg.rgb).replace(/^FF/i, '').replace(/^#/, '');
+  if (hex.length !== 6) return false;
+  const r = parseInt(hex.slice(0,2), 16);
+  const g = parseInt(hex.slice(2,4), 16);
+  const b = parseInt(hex.slice(4,6), 16);
+  return (r >= 180 && g <= 130 && b <= 130);
+}
+
+// Auto-fetch ./27 RTGs.xlsx if hosted in the same GitHub repo
+window.addEventListener('DOMContentLoaded', () => {
+  fetch('./27%20RTGs.xlsx')
+    .then(res => {
+      if (!res.ok) throw new Error('Not found');
+      return res.arrayBuffer();
+    })
+    .then(buf => parseWorkbook(buf, '27 RTGs.xlsx (Auto-loaded)'))
+    .catch(() => { /* silently wait for manual upload */ });
+});
+
+document.getElementById('file-input').onchange = function(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  document.getElementById('status').textContent = 'Reading ' + f.name + '...';
+  const reader = new FileReader();
+  reader.onload = ev => parseWorkbook(ev.target.result, f.name);
+  reader.readAsArrayBuffer(f);
+};
+
+function parseWorkbook(arrayBuf, sourceName) {
+  if (typeof XLSX === 'undefined') {
+    document.getElementById('status').textContent = 'Excel engine failed to load.';
+    return;
+  }
+  const wb = XLSX.read(arrayBuf, { type: 'array', cellStyles: true });
+  totPlayers = []; teamSheets = {}; posData = { PG:[], SG:[], SF:[], PF:[], C:[] }; guideRows = [];
+
+  // 1. Parse Team Sheets 1-30
+  let activeTotal = 0, formerTotal = 0;
+  const playerTeamMap = {};
+  for (let i = 1; i <= 30; i++) {
+    const sName = String(i);
+    const ws = wb.Sheets[sName];
+    if (!ws) continue;
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    if (!rows.length) continue;
+    const hdr = rows[0].map(str);
+    const players = [];
+    for (let r = 1; r < rows.length; r++) {
+      const row = rows[r];
+      const name = str(row[0]);
+      if (!name) continue;
+      const cellA = ws[XLSX.utils.encode_cell({ r: r, c: 0 })];
+      const isFormer = isRedFill(cellA);
+      if (isFormer) formerTotal++; else activeTotal++;
+
+      const games = [];
+      for (let c = 34; c < hdr.length; c++) {
+        const gLbl = hdr[c];
+        if (!gLbl || gLbl === '30' || gLbl === 'AVG' || gLbl === 'CQA' || gLbl === 'CSA' || gLbl === 'CFA' || gLbl === 'NFA') continue;
+        const val = row[c];
+        if (val !== '' && val !== null && val !== undefined && !isNaN(num(val))) {
+          games.push({ label: gLbl, val: num(val) });
+        }
+      }
+      const pObj = {
+        name: name,
+        teamIdx: i,
+        team: TEAM_ABBR[i-1],
+        age: parseInt(str(row[1]), 10) || 0,
+        wa: num(row[2]) || 0,
+        hAdj: num(row[3]) || 0,
+        sqrt: num(row[4]) || 0,
+        rtg: num(row[5]) || 0,
+        rs1: row[6], t1: row[11], r24: isNaN(num(row[12])) ? null : num(row[12]),
+        rs3: row[13], t3: row[18], r25: isNaN(num(row[19])) ? null : num(row[19]),
+        rs6: row[20], t6: row[25], r26: isNaN(num(row[26])) ? null : num(row[26]),
+        rs10: num(row[27]), t10: num(row[32]), r27: isNaN(num(row[33])) ? null : num(row[33]),
+        avg: isNaN(num(row[116])) ? null : num(row[116]),
+        isFormer: isFormer,
+        games: games
+      };
+      players.push(pObj);
+      if (!isFormer) playerTeamMap[name] = TEAM_ABBR[i-1];
+      else if (!playerTeamMap[name]) playerTeamMap[name] = TEAM_ABBR[i-1] + ' (Former)';
+    }
+    teamSheets[sName] = { hdr: hdr, players: players };
+  }
+
+  // 2. Parse TOT Sheet
+  const wTot = wb.Sheets['TOT'];
+  if (wTot) {
+    const rows = XLSX.utils.sheet_to_json(wTot, { header: 1, raw: true, defval: '' });
+    for (let r = 1; r < rows.length; r++) {
+      const c = rows[r];
+      const rk = parseInt(str(c[0]), 10);
+      const name = str(c[1]);
+      if (isNaN(rk) || !name) continue;
+      totPlayers.push({
+        rk: rk,
+        player: name,
+        team: playerTeamMap[name] || '-',
+        age: parseInt(str(c[2]), 10) || 0,
+        wa: num(c[3]) || 0,
+        hAdj: num(c[4]) || 0,
+        rtg: num(c[6]) || 0,
+        rs1: c[7], t1: c[12], r24: isNaN(num(c[13])) ? null : num(c[13]),
+        rs3: c[14], t3: c[19], r25: isNaN(num(c[20])) ? null : num(c[20]),
+        rs6: c[21], t6: c[26], r26: isNaN(num(c[27])) ? null : num(c[27]),
+        rs10: isNaN(num(c[28])) ? null : num(c[28]),
+        t10: isNaN(num(c[33])) ? null : num(c[33]),
+        r27: isNaN(num(c[34])) ? null : num(c[34])
+      });
+    }
+  }
+
+  // 3. Parse POS RNK Sheet (3 columns per position: Rk, Player, RTG)
+  const wPos = wb.Sheets['POS RNK'];
+  if (wPos) {
+    const rows = XLSX.utils.sheet_to_json(wPos, { header: 1, raw: true, defval: '' });
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      POS_KEYS.forEach((pk, idx) => {
+        const base = idx * 3;
+        const rk = parseInt(str(row[base]), 10);
+        const name = str(row[base+1]);
+        const rtg = num(row[base+2]);
+        if (!isNaN(rk) && name) {
+          posData[pk].push({ rk: rk, player: name, rtg: isNaN(rtg) ? 0 : rtg });
+        }
+      });
+    }
+  }
+
+  // 4. Parse H Sheet columns AA:AL (index 26 to 37)
+  const wH = wb.Sheets['H'];
+  if (wH) {
+    const rows = XLSX.utils.sheet_to_json(wH, { header: 1, raw: true, defval: '' });
+    for (let r = 0; r < rows.length; r++) {
+      const slice = rows[r].slice(26, 38);
+      if (slice.some(v => str(v) !== '')) guideRows.push(slice);
+    }
+  }
+
+  // Populate dropdowns
+  const ftt = document.getElementById('f-tot-team');
+  ftt.innerHTML = '<option value="ALL">All Teams</option>';
+  TEAM_LIST.forEach((t, idx) => {
+    const o = document.createElement('option'); o.value = TEAM_ABBR[idx]; o.textContent = t; ftt.appendChild(o);
+  });
+  const st = document.getElementById('sel-team');
+  st.innerHTML = '';
+  TEAM_LIST.forEach((t, idx) => {
+    const o = document.createElement('option'); o.value = String(idx+1); o.textContent = (idx+1) + '. ' + t; st.appendChild(o);
+  });
+
+  // Update KPIs
+  document.getElementById('kpi-row').style.display = 'grid';
+  if (totPlayers.length) {
+    const topLive = totPlayers[0];
+    document.getElementById('k-live').textContent = topLive.player + ' (' + Math.round(topLive.rtg) + ')';
+    document.getElementById('k-lives').textContent = 'Exact: ' + topLive.rtg.toFixed(2);
+    const mvpTop = totPlayers.filter(p => p.r27 !== null).sort((a,b) => b.r27 - a.r27)[0];
+    if (mvpTop) {
+      document.getElementById('k-mvp').textContent = mvpTop.player + ' (' + Math.round(mvpTop.r27) + ')';
+      document.getElementById('k-mvps').textContent = '2026-27 RTG: ' + mvpTop.r27.toFixed(2);
+    }
+  }
+  document.getElementById('k-cnt').textContent = totPlayers.length;
+  document.getElementById('k-af').textContent = activeTotal + ' / ' + formerTotal;
+
+  const stEl = document.getElementById('status');
+  stEl.style.color = '#22c55e'; stEl.style.fontWeight = 'bold';
+  stEl.textContent = 'Loaded: ' + sourceName;
+
+  drawTot(); drawMvp(); drawTeam(); drawPos(); drawGuide();
+}
+
+function setTotSort(col) {
+  if (totSort.col === col) totSort.asc = !totSort.asc;
+  else { totSort.col = col; totSort.asc = (col === 'rk' || col === 'player' || col === 'team'); }
+  drawTot();
+}
+
+function mkCell(txt, bold) {
+  const td = document.createElement('td');
+  if (bold) { const b = document.createElement('strong'); b.textContent = txt; td.appendChild(b); }
+  else td.textContent = txt;
+  return td;
+}
+function mkOvr(val) {
+  const td = document.createElement('td');
+  if (val === null || val === undefined || isNaN(val)) { td.textContent = '-'; return td; }
+  const sp = document.createElement('span');
+  const o = Math.round(val);
+  sp.className = 'ovr ' + tier(o); sp.textContent = o; sp.title = 'Exact: ' + val.toFixed(2);
+  td.appendChild(sp);
+  return td;
+}
+
+function drawTot() {
+  const tb = document.getElementById('tb-tot');
+  if (!totPlayers.length) return;
+  const q = document.getElementById('q-tot').value.toLowerCase();
+  const tm = document.getElementById('f-tot-team').value;
+  let list = totPlayers.filter(p => {
+    if (q && p.player.toLowerCase().indexOf(q) === -1) return false;
+    if (tm !== 'ALL' && p.team.indexOf(tm) === -1) return false;
+    return true;
+  });
+  list.sort((a, b) => {
+    const k = totSort.col;
+    if (k === 'player' || k === 'team') return totSort.asc ? a[k].localeCompare(b[k]) : b[k].localeCompare(a[k]);
+    return totSort.asc ? (a[k] || -999) - (b[k] || -999) : (b[k] || -999) - (a[k] || -999);
+  });
+  document.getElementById('tot-count').textContent = 'Showing ' + list.length + ' players';
+  tb.innerHTML = '';
+  list.slice(0, 350).forEach(p => {
+    const tr = document.createElement('tr');
+    tr.onclick = () => openProfile(p.player);
+    tr.appendChild(mkCell(p.rk));
+    tr.appendChild(mkCell(p.player, true));
+    tr.appendChild(mkCell(p.team));
+    tr.appendChild(mkCell(p.age || '-'));
+    tr.appendChild(mkOvr(p.rtg));
+    tr.appendChild(mkOvr(p.r27));
+    tr.appendChild(mkCell(fmt(p.wa, 1)));
+    tr.appendChild(mkCell(fmt(p.hAdj, 1)));
+    tr.appendChild(mkCell(p.r24 !== null ? Math.round(p.r24) : '-'));
+    tr.appendChild(mkCell(p.r25 !== null ? Math.round(p.r25) : '-'));
+    tr.appendChild(mkCell(p.r26 !== null ? Math.round(p.r26) : '-'));
+    tb.appendChild(tr);
+  });
+}
+
+function drawMvp() {
+  const tb = document.getElementById('tb-mvp');
+  if (!totPlayers.length) return;
+  const q = document.getElementById('q-mvp').value.toLowerCase();
+  const s = document.getElementById('s-mvp').value;
+  let list = totPlayers.filter(p => (p.r27 !== null || p.rs10 !== null) && (!q || p.player.toLowerCase().indexOf(q) !== -1));
+  list.sort((a, b) => (b[s] || -999) - (a[s] || -999));
+  tb.innerHTML = '';
+  list.slice(0, 200).forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.onclick = () => openProfile(p.player);
+    tr.appendChild(mkCell(i + 1, true));
+    tr.appendChild(mkCell(p.player, true));
+    tr.appendChild(mkCell(p.team));
+    tr.appendChild(mkCell(p.age || '-'));
+    tr.appendChild(mkOvr(p.r27));
+    tr.appendChild(mkCell(fmt(p.rs10, 1)));
+    tr.appendChild(mkCell(fmt(p.t10, 1)));
+    tr.appendChild(mkOvr(p.rtg));
+    tb.appendChild(tr);
+  });
+}
+
+function drawTeam() {
+  const sKey = document.getElementById('sel-team').value;
+  const sheet = teamSheets[sKey];
+  if (!sheet) return;
+  const hideFormer = document.getElementById('tm-hide-former').checked;
+  const showGames = document.getElementById('tm-show-games').checked;
+  document.getElementById('main-wrap').classList.toggle('wide-view', showGames || lastTab === 'guide');
+
+  const idx = parseInt(sKey, 10) - 1;
+  document.getElementById('tm-head').textContent = (TEAM_LIST[idx] || ('Team ' + sKey)) + ' — Sheet ' + sKey;
+  const list = sheet.players.filter(p => !hideFormer || !p.isFormer);
+  const fCount = sheet.players.filter(p => p.isFormer).length;
+  document.getElementById('tm-meta').textContent = (sheet.players.length - fCount) + ' Active | ' + fCount + ' Former (Red)';
+
+  const th = document.getElementById('th-team');
+  const tb = document.getElementById('tb-team');
+  const baseCols = ['Player', 'Age', 'Live RTG', '26-27 RTG', 'W&A', 'H ADJ', 'RS10', 'T10', 'AVG'];
+  let hHtml = '<tr>';
+  baseCols.forEach((lbl, i) => { hHtml += '<th' + (i === 0 ? ' class="sticky-left"' : '') + '>' + lbl + '</th>'; });
+
+  const gCols = [];
+  if (showGames) {
+    for (let c = 34; c < sheet.hdr.length; c++) {
+      const lbl = sheet.hdr[c];
+      if (!lbl || lbl === '30' || lbl === 'AVG') continue;
+      gCols.push({ idx: c, lbl: lbl });
+      hHtml += '<th style="text-align:center;">' + lbl + '</th>';
+    }
+  }
+  hHtml += '</tr>';
+  th.innerHTML = hHtml;
+
+  tb.innerHTML = '';
+  list.forEach(p => {
+    const tr = document.createElement('tr');
+    if (p.isFormer) tr.className = 'former-row';
+    tr.onclick = () => openProfile(p.name);
+
+    const tdN = document.createElement('td');
+    tdN.className = 'sticky-left';
+    const b = document.createElement('strong'); b.textContent = p.name; tdN.appendChild(b);
+    if (p.isFormer) {
+      const badge = document.createElement('span'); badge.className = 'former-badge'; badge.textContent = 'Former';
+      tdN.appendChild(badge);
+    }
+    tr.appendChild(tdN);
+    tr.appendChild(mkCell(p.age || '-'));
+    tr.appendChild(mkOvr(p.rtg));
+    tr.appendChild(mkOvr(p.r27));
+    tr.appendChild(mkCell(fmt(p.wa, 1)));
+    tr.appendChild(mkCell(fmt(p.hAdj, 1)));
+    tr.appendChild(mkCell(fmt(p.rs10, 1)));
+    tr.appendChild(mkCell(fmt(p.t10, 1)));
+    tr.appendChild(mkCell(p.avg !== null ? p.avg.toFixed(1) : '-'));
+
+    if (showGames) {
+      const gMap = {};
+      p.games.forEach(g => { gMap[g.label] = g.val; });
+      gCols.forEach(gc => {
+        const tdG = document.createElement('td');
+        tdG.className = 'g-cell';
+        tdG.textContent = (gMap[gc.lbl] !== undefined) ? gMap[gc.lbl] : '';
+        tr.appendChild(tdG);
+      });
+    }
+    tb.appendChild(tr);
+  });
+}
+
+function drawPos() {
+  const pk = document.getElementById('sel-pos').value;
+  const tb = document.getElementById('tb-pos');
+  const list = posData[pk] || [];
+  document.getElementById('pos-head').textContent = pk + ' Rankings (' + list.length + ' Players)';
+  tb.innerHTML = '';
+  list.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.onclick = () => openProfile(p.player);
+    tr.appendChild(mkCell(i + 1, true));
+    tr.appendChild(mkCell('#' + p.rk));
+    tr.appendChild(mkCell(p.player, true));
+    tr.appendChild(mkOvr(p.rtg));
+    tb.appendChild(tr);
+  });
+}
+
+function drawGuide() {
+  const th = document.getElementById('th-guide');
+  const tb = document.getElementById('tb-guide');
+  if (!guideRows.length) return;
+  th.innerHTML = ''; tb.innerHTML = '';
+  const r0 = guideRows[0], r1 = guideRows[1];
+  let hHtml = '<tr><th style="text-align:center;">Ht</th><th style="text-align:center;">' + (r1 ? fmt(r1[1], 4) : '6.4516') + '</th>';
+  for (let c = 2; c <= 10; c++) {
+    hHtml += '<th style="text-align:center;">' + str(r0[c]) + '<br><span style="color:var(--accent);">' + (r1 ? fmt(r1[c], 2) : '') + '</span></th>';
+  }
+  hHtml += '<th style="text-align:center;">Default</th></tr>';
+  th.innerHTML = hHtml;
+
+  for (let r = 2; r < guideRows.length; r++) {
+    const row = guideRows[r];
+    if (!str(row[0])) continue;
+    const dPos = str(row[11]);
+    const tr = document.createElement('tr');
+    for (let c = 0; c < 12; c++) {
+      const td = document.createElement('td');
+      td.style.textAlign = 'center';
+      if (c === 0) { td.style.fontWeight = '700'; td.style.background = 'rgba(59,130,246,0.12)'; td.textContent = str(row[c]); }
+      else if (c === 1) { td.style.background = 'rgba(59,130,246,0.06)'; td.textContent = fmt(row[c], 2); }
+      else if (c === 11) { td.style.fontWeight = '700'; td.style.background = 'rgba(34,197,94,0.10)'; td.textContent = dPos; }
+      else {
+        const isDef = str(r0[c]) === dPos;
+        if (isDef) { td.style.fontWeight = '700'; td.style.background = 'rgba(249,115,22,0.18)'; }
+        td.textContent = fmt(row[c], 2);
+      }
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+function openProfile(name) {
+  const tp = totPlayers.find(x => x.player === name);
+  let sp = null;
+  Object.keys(teamSheets).forEach(k => {
+    const found = teamSheets[k].players.find(x => x.name === name);
+    if (found && (!sp || !found.isFormer)) sp = found;
+  });
+  if (!tp && !sp) return;
+
+  document.getElementById('p-name').textContent = name;
+  const rtg = tp ? tp.rtg : sp.rtg;
+  document.getElementById('p-meta').textContent = (tp ? tp.team : sp.team) + ' | Age ' + (tp ? tp.age : sp.age) + (sp && sp.isFormer ? ' | Former Player' : '');
+  const ovrEl = document.getElementById('p-ovr');
+  ovrEl.textContent = Math.round(rtg); ovrEl.className = 'ovr ' + tier(Math.round(rtg));
+  document.getElementById('p-exact').textContent = rtg.toFixed(4);
+
+  const kpis = document.getElementById('p-kpis'); kpis.innerHTML = '';
+  const items = [
+    ['Overall Rank (TOT)', tp ? '#' + tp.rk : '-'],
+    ['2026-27 Season RTG', (tp && tp.r27 !== null) ? tp.r27.toFixed(2) : (sp && sp.r27 !== null ? sp.r27.toFixed(2) : '-')],
+    ['W&A Score', fmt(tp ? tp.wa : sp.wa, 2)],
+    ['H ADJ Score', fmt(tp ? tp.hAdj : sp.hAdj, 2)]
+  ];
+  items.forEach(it => {
+    const d = document.createElement('div'); d.className = 's-box';
+    d.innerHTML = '<small style="color:var(--muted);text-transform:uppercase;font-size:11px;">' + it[0] + '</small><strong style="display:block;font-size:18px;margin-top:4px;">' + it[1] + '</strong>';
+    kpis.appendChild(d);
+  });
+
+  const sGrid = document.getElementById('p-seasons'); sGrid.innerHTML = '';
+  const seasons = [
+    ['2023-24 (Weight 1)', tp ? tp.rs1 : sp.rs1, tp ? tp.t1 : sp.t1, tp ? tp.r24 : sp.r24],
+    ['2024-25 (Weight 3)', tp ? tp.rs3 : sp.rs3, tp ? tp.t3 : sp.t3, tp ? tp.r25 : sp.r25],
+    ['2025-26 (Weight 6)', tp ? tp.rs6 : sp.rs6, tp ? tp.t6 : sp.t6, tp ? tp.r26 : sp.r26],
+    ['2026-27 (Weight 10)', tp ? tp.rs10 : sp.rs10, tp ? tp.t10 : sp.t10, tp ? tp.r27 : sp.r27]
+  ];
+  seasons.forEach(s => {
+    const box = document.createElement('div'); box.className = 's-box';
+    box.innerHTML = '<h4>' + s[0] + '</h4>' +
+      '<div class="seg-row"><span>Regular Season</span><span>' + fmt(s[1], 1) + '</span></div>' +
+      '<div class="seg-row"><span>Total</span><span>' + fmt(s[2], 1) + '</span></div>' +
+      '<div class="seg-row"><span>Season Rating</span><span>' + (s[3] !== null ? Math.round(s[3]) + ' (' + s[3].toFixed(2) + ')' : '-') + '</span></div>';
+    sGrid.appendChild(box);
+  });
+
+  const gCard = document.getElementById('p-games-card');
+  const gDiv = document.getElementById('p-games'); gDiv.innerHTML = '';
+  if (sp && sp.games && sp.games.length) {
+    gCard.style.display = 'block';
+    document.getElementById('p-games-meta').textContent = sp.games.length + ' games logged';
+    sp.games.forEach(g => {
+      const ch = document.createElement('div'); ch.className = 'game-chip';
+      ch.innerHTML = '<small>' + g.label + '</small><strong>' + g.val + '</strong>';
+      gDiv.appendChild(ch);
+    });
+  } else {
+    gCard.style.display = 'none';
+  }
+
+  document.getElementById('main-wrap').classList.remove('wide-view');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('v-profile').classList.add('active');
+}
+
+function goBack() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('v-' + lastTab).classList.add('active');
+  const isWide = (lastTab === 'guide') || (lastTab === 'teams' && document.getElementById('tm-show-games').checked);
+  document.getElementById('main-wrap').classList.toggle('wide-view', isWide);
+}
+
+function showTab(id, btn) {
+  lastTab = id;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('v-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const isWide = (id === 'guide') || (id === 'teams' && document.getElementById('tm-show-games').checked);
+  document.getElementById('main-wrap').classList.toggle('wide-view', isWide);
+}
+</script>
+</body>
+</html>
