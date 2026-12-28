@@ -94,7 +94,6 @@
   .card-head h2 { margin: 0; font-size: 16px; }
   .scroll { overflow-x: auto; max-height: 68vh; }
 
-  /* Consistent alignment for headers and cells across all tables */
   table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
   th, td {
     padding: 9px 12px; text-align: left; vertical-align: middle;
@@ -105,7 +104,8 @@
   tbody tr:hover td { background: var(--hover); }
   tbody tr { cursor: pointer; }
 
-  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 18px; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+  .div-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
   .sticky-left { position: sticky; left: 0; z-index: 3; background: var(--card); border-right: 2px solid var(--accent); }
   th.sticky-left { z-index: 5; background: var(--th-bg); }
   tbody tr:hover td.sticky-left { background: var(--hover); }
@@ -132,6 +132,33 @@
   body:not(.light) .t90 { color: #d8b4fe; } body:not(.light) .t85 { color: #fde047; }
   body:not(.light) .t80 { color: #fca5a5; } body:not(.light) .t75 { color: #93c5fd; }
   body:not(.light) .t70 { color: #86efac; }
+
+  /* Starting 5 cards */
+  .s5-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 14px; background: var(--s5-bg); border-bottom: 1px solid var(--border); }
+  .s5-card { background: var(--card); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; text-align: center; cursor: pointer; }
+  .s5-card:hover { border-color: var(--accent); }
+  .s5-card small { display: block; color: var(--accent); font-weight: 700; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; }
+  .s5-card strong { display: block; font-size: 14px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* All-Star cards */
+  .as-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .as-section:last-child { border-bottom: none; }
+  .as-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.4px; }
+  .as-starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .as-reserves { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .as-wild { display: grid; grid-template-columns: repeat(2, minmax(140px, 240px)); gap: 10px; justify-content: center; }
+  .as-card {
+    background: var(--s5-bg); border: 1px solid var(--border); border-radius: 8px;
+    text-align: center; cursor: pointer; transition: border-color 0.15s, transform 0.15s;
+  }
+  .as-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .as-card.big { padding: 18px 12px; border-top: 3px solid var(--accent); }
+  .as-card.big strong { display: block; font-size: 15.5px; margin: 6px 0 4px 0; }
+  .as-card.small { padding: 11px 10px; }
+  .as-card.small strong { display: block; font-size: 13.5px; margin: 4px 0 2px 0; }
+  .as-card .pos-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(249,115,22,0.14); padding: 2px 7px; border-radius: 4px; }
+  .as-card .meta { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+
   .prof-hero { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 20px; border-bottom: 1px solid var(--border); }
   .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; padding: 16px; }
   .s-box { background: var(--s5-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-size: 13px; }
@@ -160,7 +187,7 @@
   <header>
     <div>
       <h1>2026-27 <span>LIVE SEASON RATINGS</span></h1>
-      <div style="font-size:12px;color:var(--muted);">Daily Game Tracker, BPOG Leaderboard, Top/Bottom Games &amp; Team Rosters</div>
+      <div style="font-size:12px;color:var(--muted);">Daily Game Tracker, BPOG, Standings, All-Stars &amp; Team Rosters</div>
     </div>
     <div class="head-actions">
       <button class="btn-theme" id="theme-btn" onclick="toggleTheme()">Light Mode</button>
@@ -176,7 +203,9 @@
     <button class="tab active" onclick="showTab('tot', this)">Live Ratings</button>
     <button class="tab" onclick="showTab('mvp', this)">2026-27 MVP Race</button>
     <button class="tab" onclick="showTab('bpog', this)">BPOG Leaderboard</button>
-    <button class="tab" onclick="showTab('extremes', this)">Top 10 / Bottom 10 Games</button>
+    <button class="tab" onclick="showTab('standings', this)">Standings</button>
+    <button class="tab" onclick="showTab('allstar', this)">All-Star Tracker</button>
+    <button class="tab" onclick="showTab('extremes', this)">Top 10 / Bottom 10</button>
     <button class="tab" onclick="showTab('teams', this)">Team Rosters</button>
     <button class="tab" onclick="showTab('pos', this)">Positional Rankings</button>
     <button class="tab" onclick="showTab('guide', this)">Position Guide</button>
@@ -200,14 +229,13 @@
     </div>
     <div class="card">
       <div class="card-head">
-        <h2>Overall Live Ratings (Click any player for full game log)</h2>
+        <h2>Overall Live Ratings (Click any header to sort, any player for game log)</h2>
         <span id="tot-count" style="font-size:12px;color:var(--muted);"></span>
       </div>
       <div class="scroll">
         <table>
           <thead>
             <tr>
-              <th class="c">#</th>
               <th class="c" onclick="setTotSort('liveRk')">Live Rk</th>
               <th class="c" onclick="setTotSort('s27Rk')">26-27 Rk</th>
               <th onclick="setTotSort('player')">Player</th>
@@ -223,7 +251,7 @@
             </tr>
           </thead>
           <tbody id="tb-tot">
-            <tr><td colspan="13" class="c" style="padding:40px;color:var(--muted);">Upload your Excel file at the top right (or place it in the same GitHub folder to auto-load).</td></tr>
+            <tr><td colspan="12" class="c" style="padding:40px;color:var(--muted);">Upload your Excel file at the top right (or place it in the same GitHub folder to auto-load).</td></tr>
           </tbody>
         </table>
       </div>
@@ -309,7 +337,34 @@
     </div>
   </div>
 
-  <!-- 4. TOP 10 / BOTTOM 10 GAMES -->
+  <!-- 4. TEAM STANDINGS -->
+  <div id="v-standings" class="view">
+    <div class="bar">
+      <label style="font-size:13px;color:var(--muted);">View By:</label>
+      <select id="sel-standings-mode" onchange="drawStandings()">
+        <option value="conf">Conferences (East &amp; West)</option>
+        <option value="div">Divisions (6 Divisions)</option>
+      </select>
+      <span style="font-size:12px;color:var(--muted);">W = completed game with green BPOG · L = completed game without green BPOG</span>
+    </div>
+    <div id="standings-container"></div>
+  </div>
+
+  <!-- 5. LIVE ALL-STAR TEAMS TRACKER -->
+  <div id="v-allstar" class="view">
+    <div class="bar">
+      <label style="font-size:13px;color:var(--muted);">Conference:</label>
+      <select id="sel-as-conf" onchange="drawAllStar()">
+        <option value="BOTH">Both Conferences</option>
+        <option value="East">Eastern Conference</option>
+        <option value="West">Western Conference</option>
+      </select>
+      <span style="font-size:12px;color:var(--muted);">Ranked by <strong>2026-27 Rating</strong> · Starters: Primary Pos Only · Next 5: Any Eligible Pos · Last 2: Distinct Positions</span>
+    </div>
+    <div id="allstar-container"></div>
+  </div>
+
+  <!-- 6. TOP 10 / BOTTOM 10 GAMES -->
   <div id="v-extremes" class="view">
     <div class="two-col">
       <div class="card">
@@ -339,11 +394,14 @@
     </div>
   </div>
 
-  <!-- 5. TEAM ROSTERS -->
+  <!-- 7. TEAM ROSTERS -->
   <div id="v-teams" class="view">
     <div class="bar">
       <label style="font-size:13px;color:var(--muted);">Select Team:</label>
       <select id="sel-team" onchange="drawTeam()"></select>
+      <label style="font-size:13px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="tm-primary-only" checked onchange="drawTeam()"> Primary Position Only (Starting 5)
+      </label>
       <label style="font-size:13px;color:var(--muted);cursor:pointer;">
         <input type="checkbox" id="tm-show-games" onchange="drawTeam()"> Show Game-by-Game Log (G1–G82 &amp; Playoffs)
       </label>
@@ -353,6 +411,7 @@
         <h2 id="tm-head">Team Roster</h2>
         <span id="tm-meta" style="font-size:12px;color:var(--muted);"></span>
       </div>
+      <div id="tm-s5" class="s5-grid"></div>
       <div class="scroll">
         <table id="tbl-team">
           <thead id="th-team"></thead>
@@ -364,7 +423,7 @@
     </div>
   </div>
 
-  <!-- 6. POSITIONAL RANKINGS -->
+  <!-- 8. POSITIONAL RANKINGS -->
   <div id="v-pos" class="view">
     <div class="bar">
       <label style="font-size:13px;color:var(--muted);">Position:</label>
@@ -403,7 +462,7 @@
     </div>
   </div>
 
-  <!-- 7. POSITION GUIDE -->
+  <!-- 9. POSITION GUIDE -->
   <div id="v-guide" class="view">
     <div class="card">
       <div class="card-head">
@@ -419,7 +478,7 @@
     </div>
   </div>
 
-  <!-- 8. GLOSSARY -->
+  <!-- 10. GLOSSARY -->
   <div id="v-glossary" class="view">
     <div class="card">
       <div class="card-head">
@@ -438,11 +497,17 @@
         </div>
         <div class="g-term">
           <h3>MVP-Loss</h3>
-          <p>An acknowledgment (<span class="txt-mvploss">blue text</span>) handed out only when a player on the <strong>losing team</strong> (with +/− &gt; 0) records a <strong>higher Box-Score Pts than the winning team's BPOG</strong> (tiebreaker: fewest minutes played). It recognizes the best player on the floor who missed out on BPOG due to the team loss.</p>
+          <p>An acknowledgment (<span class="txt-mvploss">blue text</span>) handed out only when a player on the <strong>losing team</strong> (with +/− &gt; 0) records a <strong>higher Box-Score Pts than the winning team's BPOG</strong> (tiebreaker: fewest minutes played).</p>
         </div>
         <div class="g-term">
           <h3>Team W–L Record</h3>
           <p>Derived automatically from every completed game (G1–G82) on each team sheet: a game with a <span class="txt-bpog">green BPOG</span> counts as a <strong>Win</strong>. Any completed game without a green BPOG—whether it has a <span class="txt-mvploss">blue MVP-Loss</span> or no colored font at all—counts as a <strong>Loss</strong>.</p>
+        </div>
+        <div class="g-term">
+          <h3>All-Star Selection Rules</h3>
+          <p><strong>Starters (5):</strong> Best 1 PG, 1 SG, 1 SF, 1 PF, 1 C using <em>primary position only</em>.<br>
+             <strong>Next 5:</strong> Next best 5 players covering PG, SG, SF, PF, C using <em>any eligible position</em>.<br>
+             <strong>Last 2 (Wildcards):</strong> Next best 2 available who can play a <em>different position from each other</em> (e.g., SF and SF/PF works; SF and SF does not).</p>
         </div>
         <div class="g-term">
           <h3>Live Rating (4-Yr Weighted)</h3>
@@ -450,30 +515,18 @@
           <div class="formula">Weights: 23-24 (1) · 24-25 (3) · 25-26 (6) · 26-27 (10)</div>
         </div>
         <div class="g-term">
-          <h3>26-27 Rating</h3>
-          <p>A player's standalone rating based strictly on the current 2026-27 season—used to rank the live 2026-27 MVP Race.</p>
-        </div>
-        <div class="g-term">
-          <h3>W&amp;A (Weighted &amp; Average)</h3>
-          <p>The player's raw weighted multi-season composite score before age adjustment is applied.</p>
-        </div>
-        <div class="g-term">
-          <h3>Age Adj</h3>
-          <p>The age-based adjustment applied to factor in player development curves and aging when computing overall Live Ratings.</p>
-        </div>
-        <div class="g-term">
           <h3>Top 10 / Bottom 10 &amp; Tie Identifier (T)</h3>
           <p>Displays the highest and lowest single-game Box-Score Pts across the entire league. When multiple games share the exact same score, they share a tie rank marked with <strong>T</strong> (for example, <strong>T10</strong>) and are ordered chronologically by game number (G1, G2, etc.).</p>
         </div>
         <div class="g-term">
           <h3>Multi-Team Players</h3>
-          <p>If a player is traded or signed mid-season and appears on multiple team sheets, their BPOG and MVP-Loss totals are combined on the leaderboard. Their <strong>Team</strong> column shows their current team, with a per-team split note shown directly beneath the total (and on hover).</p>
+          <p>If a player is traded or signed mid-season and appears on multiple team sheets, their BPOG and MVP-Loss totals are combined on the leaderboard, with a per-team split note shown directly beneath the total (and on hover).</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 9. PLAYER PROFILE -->
+  <!-- 11. PLAYER PROFILE -->
   <div id="v-profile" class="view">
     <div style="margin-bottom:12px;">
       <button class="btn-back" onclick="goBack()">&larr; Back</button>
@@ -527,11 +580,30 @@ const TEAM_LIST = [
   "UTA - Utah Jazz","WAS - Washington Wizards"
 ];
 const TEAM_ABBR = TEAM_LIST.map(t => t.split(' - ')[0]);
+const TEAM_FULL = {};
+TEAM_LIST.forEach(t => { const [a, f] = t.split(' - '); TEAM_FULL[a] = f; });
+
+const TEAM_CONF = {
+  ATL:'East', BOS:'East', BKN:'East', CHA:'East', CHI:'East', CLE:'East', DET:'East', IND:'East',
+  MIA:'East', MIL:'East', NYK:'East', ORL:'East', PHI:'East', TOR:'East', WAS:'East',
+  DAL:'West', DEN:'West', GSW:'West', HOU:'West', LAC:'West', LAL:'West', MEM:'West', MIN:'West',
+  NOP:'West', OKC:'West', PHX:'West', POR:'West', SAC:'West', SAS:'West', UTA:'West'
+};
+const DIVISIONS = {
+  'Atlantic':  ['BOS','BKN','NYK','PHI','TOR'],
+  'Central':   ['CHI','CLE','DET','IND','MIL'],
+  'Southeast': ['ATL','CHA','MIA','ORL','WAS'],
+  'Northwest': ['DEN','MIN','OKC','POR','UTA'],
+  'Pacific':   ['GSW','LAC','LAL','PHX','SAC'],
+  'Southwest': ['DAL','HOU','MEM','NOP','SAS']
+};
 const POS_KEYS = ['PG', 'SG', 'SF', 'PF', 'C'];
 
 let totPlayers = [], teamSheets = {}, posData = { PG:[], SG:[], SF:[], PF:[], C:[] }, guideRows = [];
+let playerPositions = {}; // name -> ['PG', 'SG', ...]
 let bpogList = [], bpogByPlayer = {}, top10Games = [], bot10Games = [], teamRecords = {};
 let totSort = { col: 'liveRk', asc: true };
+let teamSort = { col: 'rtg', asc: false };
 let lastTab = 'tot';
 
 function toggleTheme() {
@@ -565,6 +637,16 @@ function tier(o) {
 function gameNum(gLbl) {
   const m = String(gLbl || '').match(/(\d+)/);
   return m ? parseInt(m[1], 10) : 999;
+}
+
+function getEligiblePositions(name, primaryOnly) {
+  const list = playerPositions[name] || [];
+  if (!list.length) return [];
+  return primaryOnly ? [list[0]] : list;
+}
+function getPosLabel(name) {
+  const list = playerPositions[name] || [];
+  return list.length ? list.join('/') : '-';
 }
 
 function classifyHexColor(hex) {
@@ -675,12 +757,33 @@ async function parseWorkbook(arrayBuf, sourceName) {
   const colorTagsBySheet = await extractFontColorTags(arrayBuf);
   const wb = XLSX.read(arrayBuf, { type: 'array' });
   totPlayers = []; teamSheets = {}; posData = { PG:[], SG:[], SF:[], PF:[], C:[] }; guideRows = [];
+  playerPositions = {};
   bpogList = []; bpogByPlayer = {}; top10Games = []; bot10Games = []; teamRecords = {};
 
   const playerTeamMap = {};
   const bpogMap = {};
 
-  // 1. Parse Team Sheets 1-30
+  // 1. Parse POS RNK first so playerPositions is ready everywhere
+  const wPos = wb.Sheets['POS RNK'];
+  if (wPos) {
+    const rows = XLSX.utils.sheet_to_json(wPos, { header: 1, raw: true, defval: '' });
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      POS_KEYS.forEach((pk, idx) => {
+        const base = idx * 3;
+        const rk = parseInt(str(row[base]), 10);
+        const name = str(row[base+1]);
+        const rtg = num(row[base+2]);
+        if (!isNaN(rk) && name) {
+          posData[pk].push({ rk: rk, player: name, rtg: isNaN(rtg) ? 0 : rtg });
+          if (!playerPositions[name]) playerPositions[name] = [];
+          if (playerPositions[name].indexOf(pk) === -1) playerPositions[name].push(pk);
+        }
+      });
+    }
+  }
+
+  // 2. Parse Team Sheets 1-30
   for (let i = 1; i <= 30; i++) {
     const sName = String(i);
     const ws = wb.Sheets[sName];
@@ -692,7 +795,6 @@ async function parseWorkbook(arrayBuf, sourceName) {
     const hdr = rows[0].map(str);
     const players = [];
 
-    // Track game-by-game completion & whether the game has a green BPOG (win)
     const rsGamesPlayed = {};
     const rsGameWon = {};
 
@@ -725,9 +827,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
 
       if (!bpogMap[name]) {
         bpogMap[name] = {
-          player: name,
-          team: tAbbr,
-          bpog: 0, mvploss: 0,
+          player: name, team: tAbbr, bpog: 0, mvploss: 0,
           bpogByTeam: {}, mvpByTeam: {}, combByTeam: {}
         };
       }
@@ -758,7 +858,6 @@ async function parseWorkbook(arrayBuf, sourceName) {
       });
     }
 
-    // Accurate W-L: completed game with green BPOG = Win; completed game without green BPOG (blue or none) = Loss
     let tWins = 0, tLosses = 0;
     Object.keys(rsGamesPlayed).forEach(gLbl => {
       if (rsGameWon[gLbl]) tWins++;
@@ -768,7 +867,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
     teamSheets[sName] = { hdr: hdr, players: players };
   }
 
-  // 2. Parse TOT Sheet & compute Top 10 / Bottom 10 with ties sorted by game number
+  // 3. Parse TOT Sheet & compute INDEPENDENT Live Rk and 26-27 Rk
   const wTot = wb.Sheets['TOT'];
   if (wTot) {
     const rows = XLSX.utils.sheet_to_json(wTot, { header: 1, raw: true, defval: '' });
@@ -776,11 +875,10 @@ async function parseWorkbook(arrayBuf, sourceName) {
     const allGames = [];
     for (let r = 1; r < rows.length; r++) {
       const c = rows[r];
-      const rk = parseInt(str(c[0]), 10);
       const name = str(c[1]);
-      if (isNaN(rk) || !name) continue;
+      if (!name) continue;
       totPlayers.push({
-        liveRk: rk,
+        liveRk: null,
         s27Rk: null,
         player: name,
         team: playerTeamMap[name] || '-',
@@ -816,44 +914,22 @@ async function parseWorkbook(arrayBuf, sourceName) {
     }
   }
 
-  totPlayers.filter(p => p.r27 !== null).sort((a, b) => b.r27 - a.r27).forEach((p, idx) => {
-    p.s27Rk = idx + 1;
-  });
+  // Independent rankings based strictly on their respective stat
+  totPlayers.slice().sort((a, b) => b.rtg - a.rtg).forEach((p, idx) => { p.liveRk = idx + 1; });
+  totPlayers.filter(p => p.r27 !== null).sort((a, b) => b.r27 - a.r27).forEach((p, idx) => { p.s27Rk = idx + 1; });
 
   bpogList = Object.values(bpogMap).map(x => {
     const tp = totPlayers.find(p => p.player === x.player);
     const rec = teamRecords[x.team] || { w: 0, l: 0 };
     const obj = {
-      player: x.player,
-      team: x.team,
-      wl: rec.w + '-' + rec.l,
-      bpog: x.bpog,
-      mvploss: x.mvploss,
-      combined: x.bpog + x.mvploss,
-      bpogByTeam: x.bpogByTeam,
-      mvpByTeam: x.mvpByTeam,
-      combByTeam: x.combByTeam,
+      player: x.player, team: x.team, wl: rec.w + '-' + rec.l,
+      bpog: x.bpog, mvploss: x.mvploss, combined: x.bpog + x.mvploss,
+      bpogByTeam: x.bpogByTeam, mvpByTeam: x.mvpByTeam, combByTeam: x.combByTeam,
       r27: tp ? tp.r27 : null
     };
     bpogByPlayer[x.player] = obj;
     return obj;
   });
-
-  // 3. Parse POS RNK Sheet
-  const wPos = wb.Sheets['POS RNK'];
-  if (wPos) {
-    const rows = XLSX.utils.sheet_to_json(wPos, { header: 1, raw: true, defval: '' });
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      POS_KEYS.forEach((pk, idx) => {
-        const base = idx * 3;
-        const rk = parseInt(str(row[base]), 10);
-        const name = str(row[base+1]);
-        const rtg = num(row[base+2]);
-        if (!isNaN(rk) && name) posData[pk].push({ rk: rk, player: name, rtg: isNaN(rtg) ? 0 : rtg });
-      });
-    }
-  }
 
   // 4. Parse Position Guide (H Sheet AA:AL)
   const wH = wb.Sheets['H'];
@@ -878,7 +954,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
 
   document.getElementById('kpi-row').style.display = 'grid';
   if (totPlayers.length) {
-    const topLive = totPlayers[0];
+    const topLive = totPlayers.slice().sort((a,b) => b.rtg - a.rtg)[0];
     document.getElementById('k-live').textContent = topLive.player + ' (' + Math.round(topLive.rtg) + ')';
     document.getElementById('k-lives').textContent = 'Exact: ' + topLive.rtg.toFixed(2);
     const mvpTop = totPlayers.filter(p => p.r27 !== null).sort((a,b) => b.r27 - a.r27)[0];
@@ -901,13 +977,19 @@ async function parseWorkbook(arrayBuf, sourceName) {
   stEl.style.color = '#22c55e'; stEl.style.fontWeight = 'bold';
   stEl.textContent = 'Loaded: ' + sourceName;
 
-  drawTot(); drawMvp(); drawBpog(); drawExtremes(); drawTeam(); drawPos(); drawGuide();
+  drawTot(); drawMvp(); drawBpog(); drawStandings(); drawAllStar(); drawExtremes(); drawTeam(); drawPos(); drawGuide();
 }
 
 function setTotSort(col) {
   if (totSort.col === col) totSort.asc = !totSort.asc;
   else { totSort.col = col; totSort.asc = (col === 'liveRk' || col === 's27Rk' || col === 'player' || col === 'team'); }
   drawTot();
+}
+
+function setTeamSort(col) {
+  if (teamSort.col === col) teamSort.asc = !teamSort.asc;
+  else { teamSort.col = col; teamSort.asc = (col === 'name'); }
+  drawTeam();
 }
 
 function mkCell(txt, bold, center) {
@@ -934,6 +1016,43 @@ function formatTeamSplit(mapObj) {
   return keys.map(k => k + ': ' + mapObj[k]).join(', ');
 }
 
+/* Optimal 5-slot assignment (1 PG, 1 SG, 1 SF, 1 PF, 1 C) maximizing rating */
+function pickOptimalFive(pool, ratingKey, primaryOnly) {
+  const candByPos = {};
+  POS_KEYS.forEach(pk => {
+    candByPos[pk] = pool
+      .filter(p => getEligiblePositions(p.player || p.name, primaryOnly).indexOf(pk) !== -1)
+      .sort((a, b) => (b[ratingKey] || -999) - (a[ratingKey] || -999))
+      .slice(0, 8);
+  });
+
+  let bestScore = -1, bestAssign = {};
+  const used = new Set();
+  const cur = {};
+
+  function dfs(idx, score) {
+    if (idx === 5) {
+      if (score > bestScore) { bestScore = score; bestAssign = Object.assign({}, cur); }
+      return;
+    }
+    const pk = POS_KEYS[idx];
+    const list = candByPos[pk];
+    let tried = false;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const nm = p.player || p.name;
+      if (used.has(nm)) continue;
+      tried = true;
+      used.add(nm); cur[pk] = p;
+      dfs(idx + 1, score + (p[ratingKey] || 0));
+      used.delete(nm); delete cur[pk];
+    }
+    if (!tried) dfs(idx + 1, score);
+  }
+  dfs(0, 0);
+  return bestAssign;
+}
+
 function drawTot() {
   const tb = document.getElementById('tb-tot');
   if (!totPlayers.length) return;
@@ -953,10 +1072,9 @@ function drawTot() {
   });
   document.getElementById('tot-count').textContent = 'Showing ' + list.length + ' players';
   tb.innerHTML = '';
-  list.slice(0, 350).forEach((p, idx) => {
+  list.slice(0, 350).forEach(p => {
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
-    tr.appendChild(mkCell(idx + 1, false, true));
     tr.appendChild(mkCell('#' + p.liveRk, false, true));
     tr.appendChild(mkCell(p.s27Rk ? '#' + p.s27Rk : '-', false, true));
     tr.appendChild(mkCell(p.player, true, false));
@@ -966,9 +1084,9 @@ function drawTot() {
     tr.appendChild(mkOvr(p.r27));
     tr.appendChild(mkCell(fmt(p.wa, 1), false, true));
     tr.appendChild(mkCell(fmt(p.hAdj, 1), false, true));
-    tr.appendChild(mkCell(p.r24 !== null ? Math.round(p.r24) : '-', false, true));
-    tr.appendChild(mkCell(p.r25 !== null ? Math.round(p.r25) : '-', false, true));
-    tr.appendChild(mkCell(p.r26 !== null ? Math.round(p.r26) : '-', false, true));
+    tr.appendChild(mkOvr(p.r24));
+    tr.appendChild(mkOvr(p.r25));
+    tr.appendChild(mkOvr(p.r26));
     tb.appendChild(tr);
   });
 }
@@ -1040,6 +1158,152 @@ function drawBpog() {
   });
 }
 
+function buildStandingsTable(title, teamCodes) {
+  const rows = teamCodes.map(code => {
+    const r = teamRecords[code] || { w: 0, l: 0 };
+    const gp = r.w + r.l;
+    return { code, name: TEAM_FULL[code] || code, w: r.w, l: r.l, gp, pct: gp > 0 ? r.w / gp : 0 };
+  }).sort((a, b) => (b.pct - a.pct) || (b.w - a.w) || (a.l - b.l));
+
+  const lead = rows[0] || { w: 0, l: 0 };
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<div class="card-head"><h2>' + title + '</h2></div>' +
+    '<table><thead><tr><th class="c">#</th><th>Team</th><th class="c">W</th><th class="c">L</th><th class="c">Win %</th><th class="c">GB</th></tr></thead><tbody></tbody></table>';
+  const tb = card.querySelector('tbody');
+  rows.forEach((r, idx) => {
+    const gb = idx === 0 ? '-' : (((lead.w - r.w) + (r.l - lead.l)) / 2).toFixed(1).replace(/\.0$/, '');
+    const tr = document.createElement('tr');
+    tr.onclick = () => {
+      const tIdx = TEAM_ABBR.indexOf(r.code);
+      if (tIdx >= 0) {
+        document.getElementById('sel-team').value = String(tIdx + 1);
+        drawTeam();
+        showTab('teams', document.querySelectorAll('.tab')[6]);
+      }
+    };
+    tr.appendChild(mkCell(idx + 1, true, true));
+    tr.appendChild(mkCell(r.code + ' — ' + r.name, true, false));
+    tr.appendChild(mkCell(r.w, false, true));
+    tr.appendChild(mkCell(r.l, false, true));
+    tr.appendChild(mkCell(r.gp > 0 ? r.pct.toFixed(3).replace(/^0/, '') : '.000', false, true));
+    tr.appendChild(mkCell(gb, false, true));
+    tb.appendChild(tr);
+  });
+  return card;
+}
+
+function drawStandings() {
+  const box = document.getElementById('standings-container');
+  box.innerHTML = '';
+  if (!Object.keys(teamRecords).length) return;
+  const mode = document.getElementById('sel-standings-mode').value;
+  if (mode === 'conf') {
+    const grid = document.createElement('div');
+    grid.className = 'two-col';
+    grid.appendChild(buildStandingsTable('Eastern Conference', TEAM_ABBR.filter(c => TEAM_CONF[c] === 'East')));
+    grid.appendChild(buildStandingsTable('Western Conference', TEAM_ABBR.filter(c => TEAM_CONF[c] === 'West')));
+    box.appendChild(grid);
+  } else {
+    const grid = document.createElement('div');
+    grid.className = 'div-grid';
+    Object.keys(DIVISIONS).forEach(dName => {
+      grid.appendChild(buildStandingsTable(dName + ' Division', DIVISIONS[dName]));
+    });
+    box.appendChild(grid);
+  }
+}
+
+function canPlayDistinctPositions(p1, p2) {
+  const pos1 = getEligiblePositions(p1.player, false);
+  const pos2 = getEligiblePositions(p2.player, false);
+  for (let i = 0; i < pos1.length; i++) {
+    for (let j = 0; j < pos2.length; j++) {
+      if (pos1[i] !== pos2[j]) return true;
+    }
+  }
+  return false;
+}
+
+function buildAllStarConferenceCard(conf) {
+  const pool = totPlayers.filter(p => TEAM_CONF[p.team] === conf && p.r27 !== null)
+    .sort((a, b) => b.r27 - a.r27);
+
+  // 1. Starters (5): Primary-position only rule
+  const startersMap = pickOptimalFive(pool, 'r27', true);
+  const selected = new Set(Object.values(startersMap).map(p => p.player));
+
+  // 2. Next 5: No primary-position only rule (any eligible position covering PG/SG/SF/PF/C)
+  const remAfterStart = pool.filter(p => !selected.has(p.player));
+  const reservesMap = pickOptimalFive(remAfterStart, 'r27', false);
+  Object.values(reservesMap).forEach(p => selected.add(p.player));
+
+  // 3. Last 2 (Wildcards): Next best 2 available that can play a different position from each other
+  const remAfterRes = pool.filter(p => !selected.has(p.player));
+  const wildcards = [];
+  if (remAfterRes.length > 0) {
+    wildcards.push(remAfterRes[0]);
+    for (let i = 1; i < remAfterRes.length; i++) {
+      if (canPlayDistinctPositions(wildcards[0], remAfterRes[i])) {
+        wildcards.push(remAfterRes[i]);
+        break;
+      }
+    }
+  }
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<div class="card-head"><h2>' + conf + 'ern Conference All-Stars</h2><span style="font-size:12px;color:var(--muted);">12-Man Live Roster</span></div>';
+
+  const mkAsCard = (p, roleLbl, big) => {
+    const d = document.createElement('div');
+    d.className = 'as-card ' + (big ? 'big' : 'small');
+    if (!p) {
+      d.innerHTML = '<span class="pos-tag">' + roleLbl + '</span><strong>—</strong><div class="meta">Unfilled</div>';
+      return d;
+    }
+    const r = Math.round(p.r27);
+    d.onclick = () => openProfile(p.player);
+    d.innerHTML = '<span class="pos-tag">' + roleLbl + '</span>' +
+      '<strong>' + p.player + '</strong>' +
+      '<div class="meta">' + p.team + ' · ' + getPosLabel(p.player) + '</div>' +
+      '<span class="ovr ' + tier(r) + '" style="font-size:' + (big ? '18px;padding:5px 10px;' : '14px;padding:3px 8px;') + '">' + r + '</span>';
+    return d;
+  };
+
+  // Starters section
+  const sSec = document.createElement('div'); sSec.className = 'as-section';
+  sSec.innerHTML = '<div class="as-label">Starters (Primary Position Only)</div>';
+  const sGrid = document.createElement('div'); sGrid.className = 'as-starters';
+  POS_KEYS.forEach(pk => sGrid.appendChild(mkAsCard(startersMap[pk], pk, true)));
+  sSec.appendChild(sGrid); card.appendChild(sSec);
+
+  // Next 5 section
+  const rSec = document.createElement('div'); rSec.className = 'as-section';
+  rSec.innerHTML = '<div class="as-label">Next 5 (Any Eligible Position)</div>';
+  const rGrid = document.createElement('div'); rGrid.className = 'as-reserves';
+  POS_KEYS.forEach(pk => rGrid.appendChild(mkAsCard(reservesMap[pk], pk, false)));
+  rSec.appendChild(rGrid); card.appendChild(rSec);
+
+  // Last 2 Wildcards section
+  const wSec = document.createElement('div'); wSec.className = 'as-section';
+  wSec.innerHTML = '<div class="as-label">Last 2 Wildcards (Distinct Positions Required)</div>';
+  const wGrid = document.createElement('div'); wGrid.className = 'as-wild';
+  wildcards.forEach((p, idx) => wGrid.appendChild(mkAsCard(p, 'WC' + (idx + 1), false)));
+  wSec.appendChild(wGrid); card.appendChild(wSec);
+
+  return card;
+}
+
+function drawAllStar() {
+  const box = document.getElementById('allstar-container');
+  box.innerHTML = '';
+  if (!totPlayers.length) return;
+  const conf = document.getElementById('sel-as-conf').value;
+  if (conf === 'BOTH' || conf === 'East') box.appendChild(buildAllStarConferenceCard('East'));
+  if (conf === 'BOTH' || conf === 'West') box.appendChild(buildAllStarConferenceCard('West'));
+}
+
 function computeRankLabels(arr) {
   const counts = {};
   arr.forEach(g => { counts[g.pts] = (counts[g.pts] || 0) + 1; });
@@ -1079,6 +1343,7 @@ function drawTeam() {
   const sheet = teamSheets[sKey];
   if (!sheet) return;
   const showGames = document.getElementById('tm-show-games').checked;
+  const primaryOnly = document.getElementById('tm-primary-only').checked;
   document.getElementById('main-wrap').classList.toggle('wide-view', showGames || lastTab === 'guide');
 
   const idx = parseInt(sKey, 10) - 1;
@@ -1087,12 +1352,51 @@ function drawTeam() {
   document.getElementById('tm-head').textContent = (TEAM_LIST[idx] || 'Team Roster') + ' (' + rec.w + '-' + rec.l + ')';
   document.getElementById('tm-meta').textContent = sheet.players.length + ' Players';
 
+  // Render Starting 5
+  const s5Box = document.getElementById('tm-s5');
+  s5Box.innerHTML = '';
+  const s5Map = pickOptimalFive(sheet.players, 'rtg', primaryOnly);
+  POS_KEYS.forEach(pk => {
+    const p = s5Map[pk];
+    const d = document.createElement('div');
+    d.className = 's5-card';
+    if (p) {
+      const r = Math.round(p.rtg);
+      d.onclick = () => openProfile(p.name);
+      d.innerHTML = '<small>' + pk + '</small><strong>' + p.name + '</strong><span class="ovr ' + tier(r) + '">' + r + '</span>';
+    } else {
+      d.innerHTML = '<small>' + pk + '</small><strong>—</strong><span style="color:var(--muted);font-size:12px;">Empty</span>';
+    }
+    s5Box.appendChild(d);
+  });
+
+  // Sort roster players
+  const players = sheet.players.slice().sort((a, b) => {
+    const k = teamSort.col;
+    if (k === 'name') return teamSort.asc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+    const av = (a[k] === null || a[k] === undefined) ? (teamSort.asc ? 99999 : -99999) : a[k];
+    const bv = (b[k] === null || b[k] === undefined) ? (teamSort.asc ? 99999 : -99999) : b[k];
+    return teamSort.asc ? av - bv : bv - av;
+  });
+
   const th = document.getElementById('th-team');
   const tb = document.getElementById('tb-team');
-  const baseCols = ['Player', 'Age', 'Live Rating', '26-27 Rating', 'W&A', 'Age Adj', 'Regular Season', 'Season Total', 'Game Avg'];
+  const baseCols = [
+    { lbl: 'Player', key: 'name' },
+    { lbl: 'Pos', key: null },
+    { lbl: 'Age', key: 'age' },
+    { lbl: 'Live Rating', key: 'rtg' },
+    { lbl: '26-27 Rating', key: 'r27' },
+    { lbl: 'W&A', key: 'wa' },
+    { lbl: 'Age Adj', key: 'hAdj' },
+    { lbl: 'Regular Season', key: 'rs10' },
+    { lbl: 'Season Total', key: 't10' },
+    { lbl: 'Game Avg', key: 'avg' }
+  ];
   let hHtml = '<tr>';
-  baseCols.forEach((lbl, i) => {
-    hHtml += '<th class="' + (i === 0 ? 'sticky-left' : 'c') + '">' + lbl + '</th>';
+  baseCols.forEach((c, i) => {
+    const click = c.key ? ' onclick="setTeamSort(\'' + c.key + '\')"' : '';
+    hHtml += '<th class="' + (i === 0 ? 'sticky-left' : 'c') + '"' + click + '>' + c.lbl + '</th>';
   });
 
   const gCols = [];
@@ -1108,13 +1412,14 @@ function drawTeam() {
   th.innerHTML = hHtml;
 
   tb.innerHTML = '';
-  sheet.players.forEach(p => {
+  players.forEach(p => {
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.name);
     const tdN = document.createElement('td');
     tdN.className = 'sticky-left';
     const b = document.createElement('strong'); b.textContent = p.name; tdN.appendChild(b);
     tr.appendChild(tdN);
+    tr.appendChild(mkCell(getPosLabel(p.name), false, true));
     tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.rtg));
     tr.appendChild(mkOvr(p.r27));
@@ -1222,7 +1527,7 @@ function openProfile(name) {
 
   document.getElementById('p-name').textContent = name;
   const rtg = tp ? tp.rtg : sp.rtg;
-  document.getElementById('p-meta').textContent = (tp ? tp.team : sp.team) + ' | Age ' + (tp ? tp.age : sp.age);
+  document.getElementById('p-meta').textContent = (tp ? tp.team : sp.team) + ' | ' + getPosLabel(name) + ' | Age ' + (tp ? tp.age : sp.age);
   const ovrEl = document.getElementById('p-ovr');
   ovrEl.textContent = Math.round(rtg); ovrEl.className = 'ovr ' + tier(Math.round(rtg));
   document.getElementById('p-exact').textContent = rtg.toFixed(4);
