@@ -149,6 +149,11 @@
   .as-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.4px; }
   .as-starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
   .as-reserves { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+  .as-wild { display: grid; grid-template-columns: repeat(2, minmax(145px, 240px)); gap: 10px; justify-content: center; margin-top: 10px; }
+  .as-hm { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); text-align: center; }
+  .as-hm strong { color: var(--text); }
+  .as-hm span.hm-link { cursor: pointer; text-decoration: none; }
+  .as-hm span.hm-link:hover { color: var(--accent); text-decoration: underline; }
   .as-card {
     background: var(--s5-bg); border: 1px solid var(--border); border-radius: 8px;
     text-align: center; cursor: pointer; transition: border-color 0.15s, transform 0.15s;
@@ -521,7 +526,7 @@
         <div class="g-term">
           <h3>All-Star Selection Rules</h3>
           <p><strong>Starters (5):</strong> Best 1 PG, 1 SG, 1 SF, 1 PF, 1 C using <em>primary position only</em>.<br>
-             <strong>Reserves (7):</strong> Next best 5 covering PG, SG, SF, PF, C using any eligible position, plus 2 wildcards able to cover distinct positions (ordered smaller position on the left).</p>
+             <strong>Reserves (7):</strong> Next best 5 covering PG, SG, SF, PF, C using any eligible position, plus 2 wildcards able to cover distinct positions (ordered smaller position on the left, with Ht/Wt tiebreaker).</p>
         </div>
         <div class="g-term">
           <h3>Live Rating (4-Yr Weighted)</h3>
@@ -659,6 +664,14 @@ function parsePosString(raw) {
   if (!s) return [];
   const parts = s.split(/[\/,\s-]+/).map(p => p.trim()).filter(p => POS_KEYS.indexOf(p) !== -1);
   return parts.filter((p, idx) => parts.indexOf(p) === idx);
+}
+
+function parseHeightInches(htStr) {
+  const s = str(htStr);
+  const m = s.match(/(\d+)\s*['’-]\s*(\d+)/);
+  if (m) return parseInt(m[1], 10) * 12 + parseInt(m[2], 10);
+  const n = num(s);
+  return isNaN(n) ? 999 : n;
 }
 
 function getEligiblePositions(name, primaryOnly) {
@@ -889,12 +902,14 @@ async function parseWorkbook(arrayBuf, sourceName) {
     teamSheets[sName] = { hdr: hdr, players: players };
   }
 
-  // 3. Parse TOT Sheet (including multi-position column if present)
+  // 3. Parse TOT Sheet (including multi-position, height, and weight columns)
   const wTot = wb.Sheets['TOT'];
   if (wTot) {
     const rows = XLSX.utils.sheet_to_json(wTot, { header: 1, raw: true, defval: '' });
     const hdr = rows[0] ? rows[0].map(str) : [];
     const posColIdx = hdr.findIndex(h => /^(POS|POSITION|POSITIONS)$/i.test(h));
+    const htColIdx = hdr.findIndex(h => /^(HT|HEIGHT)$/i.test(h));
+    const wtColIdx = hdr.findIndex(h => /^(WT|WEIGHT)$/i.test(h));
     const allGames = [];
 
     for (let r = 1; r < rows.length; r++) {
@@ -917,6 +932,8 @@ async function parseWorkbook(arrayBuf, sourceName) {
         age: parseInt(str(c[2]), 10) || 0,
         wa: num(c[3]) || 0,
         hAdj: num(c[4]) || 0,
+        ht: htColIdx !== -1 ? str(c[htColIdx]) : '',
+        wt: wtColIdx !== -1 ? (num(c[wtColIdx]) || 0) : 0,
         rtg: num(c[6]) || 0,
         rs1: c[7], t1: c[12], r24: isNaN(num(c[13])) ? null : num(c[13]),
         rs3: c[14], t3: c[19], r25: isNaN(num(c[20])) ? null : num(c[20]),
@@ -1288,7 +1305,7 @@ function buildAllStarConferenceCard(conf) {
   const reservesMap = pickOptimalFive(remAfterStart, 'r27', false);
   Object.values(reservesMap).forEach(p => selected.add(p.player));
 
-  // Last 2 wildcards: Distinct positions, ordered smaller position on the left
+  // Last 2 wildcards: Distinct positions, smaller/lighter player on the left
   const remAfterRes = pool.filter(p => !selected.has(p.player));
   const wildcards = [];
   if (remAfterRes.length > 0) {
@@ -1300,11 +1317,30 @@ function buildAllStarConferenceCard(conf) {
       }
     }
   }
+  wildcards.forEach(p => selected.add(p.player));
+
   wildcards.sort((a, b) => {
-    const pa = Math.min(...(playerPositions[a.player] || ['C']).map(x => POS_ORDER[x] || 9));
-    const pb = Math.min(...(playerPositions[b.player] || ['C']).map(x => POS_ORDER[x] || 9));
-    return (pa - pb) || (b.r27 - a.r27);
+    const posA = playerPositions[a.player] || ['C'];
+    const posB = playerPositions[b.player] || ['C'];
+    const pa = POS_ORDER[posA[0]] || 9;
+    const pb = POS_ORDER[posB[0]] || 9;
+    if (pa !== pb) return pa - pb;
+
+    const sa = posA[1] ? (POS_ORDER[posA[1]] || 9) : pa;
+    const sb = posB[1] ? (POS_ORDER[posB[1]] || 9) : pb;
+    if (sa !== sb) return sa - sb;
+
+    // Tiebreaker for identical primary & secondary positions: smaller Ht, then lighter Wt
+    const ha = parseHeightInches(a.ht);
+    const hb = parseHeightInches(b.ht);
+    if (ha !== hb) return ha - hb;
+    if (a.wt && b.wt && a.wt !== b.wt) return a.wt - b.wt;
+
+    return b.r27 - a.r27;
   });
+
+  // Honorable Mentions: top 5 remaining unselected players
+  const honorableMentions = pool.filter(p => !selected.has(p.player)).slice(0, 5);
 
   const label = conf === 'West' ? 'Western Conference' : 'Eastern Conference';
   const card = document.createElement('div');
@@ -1328,19 +1364,40 @@ function buildAllStarConferenceCard(conf) {
     return d;
   };
 
+  // Starters
   const sSec = document.createElement('div'); sSec.className = 'as-section';
   sSec.innerHTML = '<div class="as-label">Starters</div>';
   const sGrid = document.createElement('div'); sGrid.className = 'as-starters';
   POS_KEYS.forEach(pk => sGrid.appendChild(mkAsCard(startersMap[pk], pk, true)));
   sSec.appendChild(sGrid); card.appendChild(sSec);
 
+  // Reserves (5 above, 2 centered below — single "Reserves" label)
   const rSec = document.createElement('div'); rSec.className = 'as-section';
   rSec.innerHTML = '<div class="as-label">Reserves</div>';
   const rGrid = document.createElement('div'); rGrid.className = 'as-reserves';
   POS_KEYS.forEach(pk => rGrid.appendChild(mkAsCard(reservesMap[pk], pk, false)));
-  wildcards.forEach(p => rGrid.appendChild(mkAsCard(p, getPosLabel(p.player), false)));
-  rSec.appendChild(rGrid); card.appendChild(rSec);
+  rSec.appendChild(rGrid);
 
+  const wGrid = document.createElement('div'); wGrid.className = 'as-wild';
+  wildcards.forEach(p => wGrid.appendChild(mkAsCard(p, getPosLabel(p.player), false)));
+  rSec.appendChild(wGrid);
+
+  if (honorableMentions.length) {
+    const hmDiv = document.createElement('div');
+    hmDiv.className = 'as-hm';
+    hmDiv.innerHTML = '<strong>Honorable Mentions:</strong> ';
+    honorableMentions.forEach((p, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'hm-link';
+      sp.textContent = p.player + ' (' + p.team + ', ' + Math.round(p.r27) + ')';
+      sp.onclick = () => openProfile(p.player);
+      hmDiv.appendChild(sp);
+      if (idx < honorableMentions.length - 1) hmDiv.appendChild(document.createTextNode(' · '));
+    });
+    rSec.appendChild(hmDiv);
+  }
+
+  card.appendChild(rSec);
   return card;
 }
 
