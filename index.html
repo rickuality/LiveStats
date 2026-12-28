@@ -255,8 +255,8 @@
     <div class="bar">
       <input type="text" id="q-bpog" placeholder="Search player..." oninput="drawBpog()">
       <select id="f-bpog-type" onchange="drawBpog()">
-        <option value="bpog">BPOG Only (Green — Win)</option>
-        <option value="mvploss">MVP-Loss Only (Blue — Loss)</option>
+        <option value="bpog">BPOG Only (Win)</option>
+        <option value="mvploss">MVP-Loss Only (Loss)</option>
         <option value="combined">Combined (BPOG + MVP-Loss)</option>
       </select>
       <span style="font-size:12px;color:var(--muted);">
@@ -277,8 +277,8 @@
               <th>#</th>
               <th>Player</th>
               <th>Team</th>
-              <th>BPOG (Green)</th>
-              <th>MVP-Loss (Blue)</th>
+              <th>BPOG (Win)</th>
+              <th>MVP-Loss</th>
               <th>Combined</th>
               <th>26-27 Rating</th>
             </tr>
@@ -296,8 +296,8 @@
     <div class="two-col">
       <div class="card">
         <div class="card-head">
-          <h2>Top 10 Highest Single-Game Box-Score Pts</h2>
-          <span style="font-size:12px;color:var(--green);font-weight:600;">Green-filled games</span>
+          <h2>Top 10 Single-Game Performances</h2>
+          <span style="font-size:12px;color:var(--green);font-weight:600;" id="top10-meta">Highest box-score pts (incl. ties)</span>
         </div>
         <table>
           <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Game</th><th>Box-Score Pts</th></tr></thead>
@@ -308,8 +308,8 @@
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>Bottom 10 Lowest Single-Game Box-Score Pts</h2>
-          <span style="font-size:12px;color:var(--red);font-weight:600;">Red-filled games</span>
+          <h2>Bottom 10 Single-Game Performances</h2>
+          <span style="font-size:12px;color:var(--red);font-weight:600;" id="bot10-meta">Lowest box-score pts (incl. ties)</span>
         </div>
         <table>
           <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Game</th><th>Box-Score Pts</th></tr></thead>
@@ -472,32 +472,37 @@ function tier(o) {
   if (o >= 75) return 't75'; if (o >= 70) return 't70'; return 't60';
 }
 
-function getFillRGB(cell) {
+function parseHexRGB(hex) {
+  if (!hex) return null;
+  const clean = String(hex).replace(/^FF/i, '').replace(/^#/, '');
+  if (clean.length !== 6) return null;
+  const r = parseInt(clean.slice(0,2), 16);
+  const g = parseInt(clean.slice(2,4), 16);
+  const b = parseInt(clean.slice(4,6), 16);
+  if (isNaN(r) || isNaN(g) || isNaN(b)) return null;
+  return { r, g, b };
+}
+
+function getFontRGB(cell) {
   if (!cell || !cell.s) return null;
-  const fg = cell.s.fgColor || (cell.s.fill && cell.s.fill.fgColor);
-  if (!fg || !fg.rgb) return null;
-  const hex = String(fg.rgb).replace(/^FF/i, '').replace(/^#/, '');
-  if (hex.length !== 6) return null;
-  return {
-    r: parseInt(hex.slice(0,2), 16),
-    g: parseInt(hex.slice(2,4), 16),
-    b: parseInt(hex.slice(4,6), 16)
-  };
+  const fc = (cell.s.font && cell.s.font.color) || cell.s.color;
+  if (!fc) return null;
+  if (fc.rgb) return parseHexRGB(fc.rgb);
+  // Common Office theme color indices fallback (Accent 1 = blue, Accent 6 = green)
+  if (fc.theme === 4 || fc.theme === 8) return { r: 0, g: 112, b: 192 };
+  if (fc.theme === 9) return { r: 0, g: 176, b: 80 };
+  return null;
 }
-function isGreenFill(cell) {
-  const rgb = getFillRGB(cell);
+
+function isGreenFont(cell) {
+  const rgb = getFontRGB(cell);
   if (!rgb) return false;
-  return (rgb.g >= 140 && rgb.g > rgb.r + 30 && rgb.g > rgb.b + 20);
+  return (rgb.g >= 90 && rgb.g > rgb.r + 25 && rgb.g > rgb.b + 15);
 }
-function isBlueFill(cell) {
-  const rgb = getFillRGB(cell);
+function isBlueFont(cell) {
+  const rgb = getFontRGB(cell);
   if (!rgb) return false;
-  return (rgb.b >= 140 && rgb.b > rgb.r + 30 && rgb.b > rgb.g - 15);
-}
-function isRedFill(cell) {
-  const rgb = getFillRGB(cell);
-  if (!rgb) return false;
-  return (rgb.r >= 160 && rgb.r > rgb.g + 40 && rgb.r > rgb.b + 40);
+  return (rgb.b >= 110 && rgb.b > rgb.r + 25 && rgb.b > rgb.g - 10);
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -528,7 +533,7 @@ function parseWorkbook(arrayBuf, sourceName) {
   const playerTeamMap = {};
   const bpogMap = {};
 
-  // 1. Parse Team Sheets 1-30
+  // 1. Parse Team Sheets 1-30 (BPOG = green font, MVP-Loss = blue font)
   for (let i = 1; i <= 30; i++) {
     const sName = String(i);
     const ws = wb.Sheets[sName];
@@ -550,8 +555,8 @@ function parseWorkbook(arrayBuf, sourceName) {
         if (!gLbl || gLbl === '30' || gLbl === 'AVG' || gLbl === 'CQA' || gLbl === 'CSA' || gLbl === 'CFA' || gLbl === 'NFA') continue;
         const val = row[c];
         const cellObj = ws[XLSX.utils.encode_cell({ r: r, c: c })];
-        const isG = isGreenFill(cellObj);
-        const isB = isBlueFill(cellObj);
+        const isG = isGreenFont(cellObj);
+        const isB = !isG && isBlueFont(cellObj);
         if (val !== '' && val !== null && val !== undefined && !isNaN(num(val))) {
           gameSlots[gLbl] = { val: num(val), tag: isG ? 'bpog' : (isB ? 'mvploss' : '') };
           if (isG) bpogCnt++;
@@ -583,7 +588,7 @@ function parseWorkbook(arrayBuf, sourceName) {
     teamSheets[sName] = { hdr: hdr, players: players };
   }
 
-  // 2. Parse TOT Sheet & detect Green (Top 10) / Red (Bottom 10) single games
+  // 2. Parse TOT Sheet & compute Top 10 / Bottom 10 including ALL ties
   const wTot = wb.Sheets['TOT'];
   if (wTot) {
     const rows = XLSX.utils.sheet_to_json(wTot, { header: 1, raw: true, defval: '' });
@@ -616,24 +621,18 @@ function parseWorkbook(arrayBuf, sourceName) {
         if (!/^G\d+$/i.test(gLbl)) continue;
         const val = num(c[col]);
         if (isNaN(val)) continue;
-        const cellObj = wTot[XLSX.utils.encode_cell({ r: r, c: col })];
-        const entry = { player: name, team: playerTeamMap[name] || '-', game: gLbl, pts: val };
-        allGames.push(entry);
-        if (isGreenFill(cellObj)) top10Games.push(entry);
-        if (isRedFill(cellObj)) bot10Games.push(entry);
+        allGames.push({ player: name, team: playerTeamMap[name] || '-', game: gLbl, pts: val });
       }
     }
 
-    // Fallback to pure numeric Top 10 / Bottom 10 if Excel cell fills weren't present
-    if (top10Games.length === 0 && allGames.length > 0) {
-      top10Games = allGames.slice().sort((a, b) => b.pts - a.pts).slice(0, 10);
-    } else {
-      top10Games.sort((a, b) => b.pts - a.pts);
-    }
-    if (bot10Games.length === 0 && allGames.length > 0) {
-      bot10Games = allGames.slice().sort((a, b) => a.pts - b.pts).slice(0, 10);
-    } else {
-      bot10Games.sort((a, b) => a.pts - b.pts);
+    if (allGames.length > 0) {
+      const desc = allGames.slice().sort((a, b) => b.pts - a.pts);
+      const topCutoff = desc[Math.min(9, desc.length - 1)].pts;
+      top10Games = desc.filter(g => g.pts >= topCutoff);
+
+      const asc = allGames.slice().sort((a, b) => a.pts - b.pts);
+      const botCutoff = asc[Math.min(9, asc.length - 1)].pts;
+      bot10Games = asc.filter(g => g.pts <= botCutoff);
     }
   }
 
@@ -709,7 +708,7 @@ function parseWorkbook(arrayBuf, sourceName) {
     document.getElementById('k-bpogs').textContent = topBpog.team + ' | MVP-Loss: ' + topBpog.mvploss;
   } else {
     document.getElementById('k-bpog').textContent = '—';
-    document.getElementById('k-bpogs').textContent = 'No green highlights detected';
+    document.getElementById('k-bpogs').textContent = 'No BPOG games found yet';
   }
   document.getElementById('k-cnt').textContent = totPlayers.length;
 
@@ -814,7 +813,7 @@ function drawBpog() {
   document.getElementById('bpog-meta').textContent = list.length + ' players with awards';
   tb.innerHTML = '';
   if (!list.length) {
-    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted);">No highlighted games found for this filter.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted);">No BPOG or MVP-Loss games found for this filter.</td></tr>';
     return;
   }
   list.forEach((p, i) => {
@@ -832,11 +831,12 @@ function drawBpog() {
 }
 
 function drawExtremes() {
-  const fill = (arr, id, cls) => {
+  const fill = (arr, id, metaId, cls) => {
     const tb = document.getElementById(id);
     if (!arr.length) return;
+    document.getElementById(metaId).textContent = arr.length + ' games (incl. ties)';
     tb.innerHTML = '';
-    arr.slice(0, 10).forEach((g, i) => {
+    arr.forEach((g, i) => {
       const tr = document.createElement('tr');
       tr.onclick = () => openProfile(g.player);
       tr.appendChild(mkCell(i + 1, true));
@@ -849,8 +849,8 @@ function drawExtremes() {
       tb.appendChild(tr);
     });
   };
-  fill(top10Games, 'tb-top10', 'g-top10');
-  fill(bot10Games, 'tb-bot10', 'g-bot10');
+  fill(top10Games, 'tb-top10', 'top10-meta', 'g-top10');
+  fill(bot10Games, 'tb-bot10', 'bot10-meta', 'g-bot10');
 }
 
 function drawTeam() {
@@ -1013,7 +1013,6 @@ function openProfile(name) {
     sGrid.appendChild(box);
   });
 
-  // Always show all G1-G82 slots, keeping missed games blank
   const gDiv = document.getElementById('p-games'); gDiv.innerHTML = '';
   const slots = sp ? sp.gameSlots : {};
   for (let g = 1; g <= 82; g++) {
