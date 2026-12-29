@@ -118,8 +118,15 @@
 
   .txt-bpog { color: #22c55e !important; font-weight: 800; }
   .txt-mvploss { color: #38bdf8 !important; font-weight: 800; }
+  .txt-departed { color: #ef4444 !important; font-weight: 700; }
   body.light .txt-bpog { color: #008000 !important; }
   body.light .txt-mvploss { color: #0070c0 !important; }
+  body.light .txt-departed { color: #dc2626 !important; }
+  .departed-badge {
+    display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4);
+  }
   .split-hint { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
 
   .g-top10 { background: rgba(34, 197, 94, 0.22); color: #86efac; font-weight: 700; }
@@ -147,25 +154,38 @@
   .as-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
   .as-section:last-child { border-bottom: none; }
   .as-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.4px; }
-  .as-starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
-  .as-reserves { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
-  .as-wild { display: grid; grid-template-columns: repeat(2, minmax(145px, 240px)); gap: 10px; justify-content: center; margin-top: 10px; }
+  .as-starters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .as-reserves { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .as-wild { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 560px; margin: 10px auto 0 auto; }
   .as-hm { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); text-align: center; }
   .as-hm strong { color: var(--text); }
   .as-hm span.hm-link { cursor: pointer; text-decoration: none; }
   .as-hm span.hm-link:hover { color: var(--accent); text-decoration: underline; }
   .as-card {
     background: var(--s5-bg); border: 1px solid var(--border); border-radius: 8px;
-    text-align: center; cursor: pointer; transition: border-color 0.15s, transform 0.15s;
+    text-align: center; cursor: pointer; transition: border-color 0.15s, transform 0.15s; min-width: 0;
   }
   .as-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .as-card.big { padding: 18px 12px; border-top: 3px solid var(--accent); }
-  .as-card.big strong { display: block; font-size: 15.5px; margin: 6px 0 3px 0; }
-  .as-card.small { padding: 11px 10px; }
-  .as-card.small strong { display: block; font-size: 13.5px; margin: 4px 0 2px 0; }
-  .as-card .pos-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(249,115,22,0.14); padding: 2px 7px; border-radius: 4px; }
-  .as-card .rk-tag { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 5px; }
-  .as-card .meta { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .as-card.big { padding: 14px 8px; border-top: 3px solid var(--accent); }
+  .as-card.big strong { display: block; font-size: 14px; margin: 6px 0 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .as-card.small { padding: 10px 7px; }
+  .as-card.small strong { display: block; font-size: 12.5px; margin: 4px 0 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .as-card .pos-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--accent); background: rgba(249,115,22,0.14); padding: 2px 6px; border-radius: 4px; }
+  .as-card .rk-tag { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .as-card .meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  @media (max-width: 640px) {
+    .as-section { padding: 12px 10px; }
+    .as-starters, .as-reserves { gap: 6px; }
+    .as-card.big { padding: 10px 4px; }
+    .as-card.big strong, .as-card.small strong { font-size: 11px; }
+    .as-card.small { padding: 8px 4px; }
+    .as-card .pos-tag, .as-card .rk-tag { font-size: 9.5px; padding: 1px 4px; }
+    .as-card .meta { font-size: 9.5px; }
+    .as-card.big .ovr { font-size: 13px !important; padding: 3px 5px !important; min-width: 28px; }
+    .as-card.small .ovr { font-size: 11.5px !important; padding: 2px 4px !important; min-width: 26px; }
+    .as-wild { max-width: none; gap: 6px; }
+  }
 
   .prof-hero { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 20px; border-bottom: 1px solid var(--border); }
   .prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; padding: 16px; }
@@ -419,6 +439,10 @@
     <div class="bar">
       <label style="font-size:13px;color:var(--muted);">Select Team:</label>
       <select id="sel-team" onchange="drawTeam()"></select>
+      <select id="tm-roster-filter" onchange="drawTeam()">
+        <option value="current">Current Roster Only</option>
+        <option value="all">Include Departed / Former Players</option>
+      </select>
       <label style="font-size:13px;color:var(--muted);cursor:pointer;">
         <input type="checkbox" id="tm-primary-only" checked onchange="drawTeam()"> Primary Position Only (Starting 5)
       </label>
@@ -454,6 +478,9 @@
         <option value="PF">Power Forwards (PF)</option>
         <option value="C">Centers (C)</option>
       </select>
+      <label style="font-size:13px;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="pos-primary-only" onchange="drawPos()"> Primary Position Only
+      </label>
     </div>
     <div class="card">
       <div class="card-head"><h2 id="pos-head">Positional Rankings</h2></div>
@@ -465,6 +492,9 @@
               <th class="c">Overall Rk</th>
               <th>Player</th>
               <th class="c">Team</th>
+              <th class="c">Positions</th>
+              <th class="c">Ht</th>
+              <th class="c">Wt</th>
               <th class="c">Age</th>
               <th class="c">Live Rating</th>
               <th class="c">26-27 Rating</th>
@@ -475,7 +505,7 @@
             </tr>
           </thead>
           <tbody id="tb-pos">
-            <tr><td colspan="11" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="14" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -520,8 +550,8 @@
           <p>An acknowledgment (<span class="txt-mvploss">blue text</span>) handed out only when a player on the <strong>losing team</strong> (with +/− &gt; 0) records a <strong>higher Box-Score Pts than the winning team's BPOG</strong> (tiebreaker: fewest minutes played).</p>
         </div>
         <div class="g-term">
-          <h3>Team W–L Record</h3>
-          <p>Derived automatically from every completed game (G1–G82) on each team sheet: a game with a <span class="txt-bpog">green BPOG</span> counts as a <strong>Win</strong>. Any completed game without a green BPOG—whether it has a <span class="txt-mvploss">blue MVP-Loss</span> or no colored font at all—counts as a <strong>Loss</strong>.</p>
+          <h3>Departed / Former Players</h3>
+          <p>Players highlighted in <span class="txt-departed">red text</span> on team sheets were traded, waived, or are no longer with the team. They are excluded from Starting 5 selection and hidden by default on the roster table unless you switch the filter.</p>
         </div>
         <div class="g-term">
           <h3>All-Star Selection Rules</h3>
@@ -620,7 +650,7 @@ const POS_KEYS = ['PG', 'SG', 'SF', 'PF', 'C'];
 const POS_ORDER = { PG: 1, SG: 2, SF: 3, PF: 4, C: 5 };
 
 let totPlayers = [], teamSheets = {}, posData = { PG:[], SG:[], SF:[], PF:[], C:[] }, guideRows = [];
-let playerPositions = {};
+let playerPositions = {}, playerMeta = {};
 let bpogList = [], bpogByPlayer = {}, top10Games = [], bot10Games = [], teamRecords = {};
 let totSort = { col: 'liveRk', asc: true };
 let teamSort = { col: 'rtg', asc: false };
@@ -694,6 +724,7 @@ function classifyHexColor(hex) {
   if (isNaN(r) || isNaN(g) || isNaN(b)) return '';
   if (g >= 90 && g > r + 25 && g > b + 15) return 'bpog';
   if (b >= 110 && b > r + 25 && b > g - 15) return 'mvploss';
+  if (r >= 140 && r > g + 45 && r > b + 45) return 'departed';
   return '';
 }
 
@@ -792,7 +823,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
   const colorTagsBySheet = await extractFontColorTags(arrayBuf);
   const wb = XLSX.read(arrayBuf, { type: 'array' });
   totPlayers = []; teamSheets = {}; posData = { PG:[], SG:[], SF:[], PF:[], C:[] }; guideRows = [];
-  playerPositions = {};
+  playerPositions = {}; playerMeta = {};
   bpogList = []; bpogByPlayer = {}; top10Games = []; bot10Games = []; teamRecords = {};
 
   const playerTeamMap = {};
@@ -839,6 +870,9 @@ async function parseWorkbook(arrayBuf, sourceName) {
       if (!name) continue;
       if (!playerTeamMap[name]) playerTeamMap[name] = tAbbr;
 
+      const nameAddr = XLSX.utils.encode_cell({ r: r, c: 0 });
+      const departed = tagMap[nameAddr] === 'departed';
+
       const gameSlots = {};
       let bpogCnt = 0, mvpLossCnt = 0;
       for (let c = 34; c < hdr.length; c++) {
@@ -880,6 +914,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
       players.push({
         name: name,
         team: tAbbr,
+        departed: departed,
         age: parseInt(str(row[1]), 10) || 0,
         wa: num(row[2]) || 0,
         hAdj: num(row[3]) || 0,
@@ -924,6 +959,10 @@ async function parseWorkbook(arrayBuf, sourceName) {
         playerPositions[name] = parsePosString(c[5]);
       }
 
+      const ht = htColIdx !== -1 ? str(c[htColIdx]) : '';
+      const wt = wtColIdx !== -1 ? (num(c[wtColIdx]) || 0) : 0;
+      playerMeta[name] = { ht: ht, wt: wt };
+
       totPlayers.push({
         liveRk: null,
         s27Rk: null,
@@ -932,8 +971,8 @@ async function parseWorkbook(arrayBuf, sourceName) {
         age: parseInt(str(c[2]), 10) || 0,
         wa: num(c[3]) || 0,
         hAdj: num(c[4]) || 0,
-        ht: htColIdx !== -1 ? str(c[htColIdx]) : '',
-        wt: wtColIdx !== -1 ? (num(c[wtColIdx]) || 0) : 0,
+        ht: ht,
+        wt: wt,
         rtg: num(c[6]) || 0,
         rs1: c[7], t1: c[12], r24: isNaN(num(c[13])) ? null : num(c[13]),
         rs3: c[14], t3: c[19], r25: isNaN(num(c[20])) ? null : num(c[20]),
@@ -1067,7 +1106,29 @@ function formatTeamSplit(mapObj) {
   return keys.map(k => k + ': ' + mapObj[k]).join(', ');
 }
 
-function pickOptimalFive(pool, ratingKey, primaryOnly) {
+function guideDistanceForPos(name, targetPos) {
+  const meta = playerMeta[name] || {};
+  const pHt = parseHeightInches(meta.ht);
+  const pWt = meta.wt || 0;
+  if (!guideRows.length || pHt >= 999) return 9999;
+
+  const r0 = guideRows[0] || [];
+  const colIdx = r0.findIndex(v => str(v).toUpperCase() === targetPos);
+  let best = 9999;
+  for (let r = 2; r < guideRows.length; r++) {
+    const row = guideRows[r];
+    const rHt = parseHeightInches(row[0]);
+    if (rHt >= 999) continue;
+    const htDiff = Math.abs(rHt - pHt);
+    const wtRef = colIdx !== -1 ? (num(row[colIdx]) || 0) : 0;
+    const wtDiff = (pWt && wtRef) ? Math.abs(wtRef - pWt) * 0.05 : 0;
+    const score = htDiff * 10 + wtDiff;
+    if (score < best) best = score;
+  }
+  return best;
+}
+
+function pickOptimalFive(pool, ratingKey, primaryOnly, useGuideFallback) {
   const candByPos = {};
   POS_KEYS.forEach(pk => {
     candByPos[pk] = pool
@@ -1100,6 +1161,20 @@ function pickOptimalFive(pool, ratingKey, primaryOnly) {
     if (!tried) dfs(idx + 1, score);
   }
   dfs(0, 0);
+
+  if (useGuideFallback) {
+    POS_KEYS.forEach(pk => {
+      if (bestAssign[pk]) return;
+      const fallbackPool = pool
+        .filter(p => !Object.values(bestAssign).some(x => (x.player || x.name) === (p.player || p.name)))
+        .sort((a, b) => {
+          const da = guideDistanceForPos(a.player || a.name, pk);
+          const db = guideDistanceForPos(b.player || b.name, pk);
+          return (da - db) || ((b[ratingKey] || 0) - (a[ratingKey] || 0));
+        });
+      if (fallbackPool.length) bestAssign[pk] = fallbackPool[0];
+    });
+  }
   return bestAssign;
 }
 
@@ -1297,12 +1372,12 @@ function buildAllStarConferenceCard(conf) {
     .sort((a, b) => b.r27 - a.r27);
 
   // Starters (5): Primary-position only
-  const startersMap = pickOptimalFive(pool, 'r27', true);
+  const startersMap = pickOptimalFive(pool, 'r27', true, false);
   const selected = new Set(Object.values(startersMap).map(p => p.player));
 
   // Next 5 reserves: Any eligible position covering PG/SG/SF/PF/C
   const remAfterStart = pool.filter(p => !selected.has(p.player));
-  const reservesMap = pickOptimalFive(remAfterStart, 'r27', false);
+  const reservesMap = pickOptimalFive(remAfterStart, 'r27', false, false);
   Object.values(reservesMap).forEach(p => selected.add(p.player));
 
   // Last 2 wildcards: Distinct positions, smaller/lighter player on the left
@@ -1330,7 +1405,6 @@ function buildAllStarConferenceCard(conf) {
     const sb = posB[1] ? (POS_ORDER[posB[1]] || 9) : pb;
     if (sa !== sb) return sa - sb;
 
-    // Tiebreaker for identical primary & secondary positions: smaller Ht, then lighter Wt
     const ha = parseHeightInches(a.ht);
     const hb = parseHeightInches(b.ht);
     if (ha !== hb) return ha - hb;
@@ -1339,7 +1413,6 @@ function buildAllStarConferenceCard(conf) {
     return b.r27 - a.r27;
   });
 
-  // Honorable Mentions: top 5 remaining unselected players
   const honorableMentions = pool.filter(p => !selected.has(p.player)).slice(0, 5);
 
   const label = conf === 'West' ? 'Western Conference' : 'Eastern Conference';
@@ -1450,17 +1523,22 @@ function drawTeam() {
   if (!sheet) return;
   const showGames = document.getElementById('tm-show-games').checked;
   const primaryOnly = document.getElementById('tm-primary-only').checked;
+  const rosterFilter = document.getElementById('tm-roster-filter').value;
   document.getElementById('main-wrap').classList.toggle('wide-view', showGames || lastTab === 'guide' || lastTab === 'standings');
 
   const idx = parseInt(sKey, 10) - 1;
   const tAbbr = TEAM_ABBR[idx];
   const rec = teamRecords[tAbbr] || { w: 0, l: 0 };
-  document.getElementById('tm-head').textContent = (TEAM_LIST[idx] || 'Team Roster') + ' (' + rec.w + '-' + rec.l + ')';
-  document.getElementById('tm-meta').textContent = sheet.players.length + ' Players';
+  const activePlayers = sheet.players.filter(p => !p.departed);
+  const departedCount = sheet.players.length - activePlayers.length;
 
+  document.getElementById('tm-head').textContent = (TEAM_LIST[idx] || 'Team Roster') + ' (' + rec.w + '-' + rec.l + ')';
+  document.getElementById('tm-meta').textContent = activePlayers.length + ' Active' + (departedCount ? ' · ' + departedCount + ' Departed' : '');
+
+  // Starting 5 excludes departed players and uses Position Guide fallback
   const s5Box = document.getElementById('tm-s5');
   s5Box.innerHTML = '';
-  const s5Map = pickOptimalFive(sheet.players, 'rtg', primaryOnly);
+  const s5Map = pickOptimalFive(activePlayers, 'rtg', primaryOnly, true);
   POS_KEYS.forEach(pk => {
     const p = s5Map[pk];
     const d = document.createElement('div');
@@ -1475,7 +1553,9 @@ function drawTeam() {
     s5Box.appendChild(d);
   });
 
-  const players = sheet.players.slice().sort((a, b) => {
+  const filteredPlayers = rosterFilter === 'all' ? sheet.players.slice() : activePlayers.slice();
+  const players = filteredPlayers.sort((a, b) => {
+    if (rosterFilter === 'all' && a.departed !== b.departed) return a.departed ? 1 : -1;
     const k = teamSort.col;
     if (k === 'name') return teamSort.asc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
     const av = (a[k] === null || a[k] === undefined) ? (teamSort.asc ? 99999 : -99999) : a[k];
@@ -1521,7 +1601,16 @@ function drawTeam() {
     tr.onclick = () => openProfile(p.name);
     const tdN = document.createElement('td');
     tdN.className = 'sticky-left';
-    const b = document.createElement('strong'); b.textContent = p.name; tdN.appendChild(b);
+    const b = document.createElement('strong');
+    b.textContent = p.name;
+    if (p.departed) b.className = 'txt-departed';
+    tdN.appendChild(b);
+    if (p.departed) {
+      const badge = document.createElement('span');
+      badge.className = 'departed-badge';
+      badge.textContent = 'Departed';
+      tdN.appendChild(badge);
+    }
     tr.appendChild(tdN);
     tr.appendChild(mkCell(getPosLabel(p.name), false, true));
     tr.appendChild(mkCell(p.age || '-', false, true));
@@ -1552,19 +1641,27 @@ function drawTeam() {
 
 function drawPos() {
   const pk = document.getElementById('sel-pos').value;
+  const primaryOnly = document.getElementById('pos-primary-only').checked;
   const tb = document.getElementById('tb-pos');
-  const list = posData[pk] || [];
-  document.getElementById('pos-head').textContent = pk + ' Rankings (' + list.length + ' Players)';
+  let list = (posData[pk] || []).slice();
+  if (primaryOnly) {
+    list = list.filter(p => (playerPositions[p.player] || [])[0] === pk);
+  }
+  document.getElementById('pos-head').textContent = pk + ' Rankings (' + list.length + ' Players' + (primaryOnly ? ' · Primary Only' : '') + ')';
   tb.innerHTML = '';
   list.forEach((p, i) => {
     const tp = totPlayers.find(x => x.player === p.player);
     const bp = bpogByPlayer[p.player];
+    const meta = playerMeta[p.player] || {};
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
     tr.appendChild(mkCell(i + 1, true, true));
     tr.appendChild(mkCell('#' + p.rk, false, true));
     tr.appendChild(mkCell(p.player, true, false));
     tr.appendChild(mkCell(tp ? tp.team : (bp ? bp.team : '-'), false, true));
+    tr.appendChild(mkCell(getPosLabel(p.player), false, true));
+    tr.appendChild(mkCell(meta.ht || '-', false, true));
+    tr.appendChild(mkCell(meta.wt ? Math.round(meta.wt) : '-', false, true));
     tr.appendChild(mkCell(tp && tp.age ? tp.age : '-', false, true));
     tr.appendChild(mkOvr(p.rtg));
     tr.appendChild(mkOvr(tp ? tp.r27 : null));
@@ -1631,7 +1728,9 @@ function openProfile(name) {
 
   document.getElementById('p-name').textContent = name;
   const rtg = tp ? tp.rtg : sp.rtg;
-  document.getElementById('p-meta').textContent = (tp ? tp.team : sp.team) + ' | ' + getPosLabel(name) + ' | Age ' + (tp ? tp.age : sp.age);
+  const meta = playerMeta[name] || {};
+  const hwTxt = (meta.ht || meta.wt) ? ' | ' + [meta.ht, meta.wt ? Math.round(meta.wt) + ' lbs' : ''].filter(Boolean).join(' ') : '';
+  document.getElementById('p-meta').textContent = (tp ? tp.team : sp.team) + ' | ' + getPosLabel(name) + ' | Age ' + (tp ? tp.age : sp.age) + hwTxt + (sp && sp.departed ? ' | Departed' : '');
   const ovrEl = document.getElementById('p-ovr');
   ovrEl.textContent = Math.round(rtg); ovrEl.className = 'ovr ' + tier(Math.round(rtg));
   document.getElementById('p-exact').textContent = rtg.toFixed(4);
