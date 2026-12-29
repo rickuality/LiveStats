@@ -122,11 +122,6 @@
   body.light .txt-bpog { color: #008000 !important; }
   body.light .txt-mvploss { color: #0070c0 !important; }
   body.light .txt-departed { color: #dc2626 !important; }
-  .departed-badge {
-    display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px;
-    font-size: 10px; font-weight: 700; text-transform: uppercase;
-    background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4);
-  }
   .split-hint { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
 
   .g-top10 { background: rgba(34, 197, 94, 0.22); color: #86efac; font-weight: 700; }
@@ -444,9 +439,6 @@
         <option value="all">Include Departed / Former Players</option>
       </select>
       <label style="font-size:13px;color:var(--muted);cursor:pointer;">
-        <input type="checkbox" id="tm-primary-only" checked onchange="drawTeam()"> Primary Position Only (Starting 5)
-      </label>
-      <label style="font-size:13px;color:var(--muted);cursor:pointer;">
         <input type="checkbox" id="tm-show-games" onchange="drawTeam()"> Show Game-by-Game Log (G1–G82 &amp; Playoffs)
       </label>
     </div>
@@ -460,7 +452,7 @@
         <table id="tbl-team">
           <thead id="th-team"></thead>
           <tbody id="tb-team">
-            <tr><td colspan="10" class="c" style="padding:30px;color:var(--muted);">Load data to view team rosters.</td></tr>
+            <tr><td colspan="11" class="c" style="padding:30px;color:var(--muted);">Load data to view team rosters.</td></tr>
           </tbody>
         </table>
       </div>
@@ -479,7 +471,7 @@
         <option value="C">Centers (C)</option>
       </select>
       <label style="font-size:13px;color:var(--muted);cursor:pointer;">
-        <input type="checkbox" id="pos-primary-only" onchange="drawPos()"> Primary Position Only
+        <input type="checkbox" id="pos-primary-only" checked onchange="drawPos()"> Primary Position Only
       </label>
     </div>
     <div class="card">
@@ -489,7 +481,7 @@
           <thead>
             <tr>
               <th class="c">#</th>
-              <th class="c">Overall Rk</th>
+              <th class="c">League Rk</th>
               <th>Player</th>
               <th class="c">Team</th>
               <th class="c">Positions</th>
@@ -556,7 +548,7 @@
         <div class="g-term">
           <h3>All-Star Selection Rules</h3>
           <p><strong>Starters (5):</strong> Best 1 PG, 1 SG, 1 SF, 1 PF, 1 C using <em>primary position only</em>.<br>
-             <strong>Reserves (7):</strong> Next best 5 covering PG, SG, SF, PF, C using any eligible position, plus 2 wildcards able to cover distinct positions (ordered smaller position on the left, with Ht/Wt tiebreaker).</p>
+             <strong>Reserves (7):</strong> Next best 5 covering PG, SG, SF, PF, C using any eligible position, plus 2 wildcards able to cover distinct positions (ordered smaller position on the left, with Position Guide Ht/Wt tiebreaker).</p>
         </div>
         <div class="g-term">
           <h3>Live Rating (4-Yr Weighted)</h3>
@@ -1114,18 +1106,24 @@ function guideDistanceForPos(name, targetPos) {
 
   const r0 = guideRows[0] || [];
   const colIdx = r0.findIndex(v => str(v).toUpperCase() === targetPos);
-  let best = 9999;
+  if (colIdx === -1) return 9999;
+
+  let bestRow = null;
+  let bestHtDiff = 9999;
   for (let r = 2; r < guideRows.length; r++) {
     const row = guideRows[r];
     const rHt = parseHeightInches(row[0]);
     if (rHt >= 999) continue;
     const htDiff = Math.abs(rHt - pHt);
-    const wtRef = colIdx !== -1 ? (num(row[colIdx]) || 0) : 0;
-    const wtDiff = (pWt && wtRef) ? Math.abs(wtRef - pWt) * 0.05 : 0;
-    const score = htDiff * 10 + wtDiff;
-    if (score < best) best = score;
+    if (htDiff < bestHtDiff) {
+      bestHtDiff = htDiff;
+      bestRow = row;
+    }
   }
-  return best;
+  if (!bestRow) return 9999;
+  const targetWt = num(bestRow[colIdx]);
+  const wtDiff = (!isNaN(targetWt) && pWt) ? Math.abs(targetWt - pWt) : 999;
+  return bestHtDiff * 100 + wtDiff;
 }
 
 function pickOptimalFive(pool, ratingKey, primaryOnly, useGuideFallback) {
@@ -1232,8 +1230,8 @@ function drawMvp() {
     tr.appendChild(mkCell(p.team, false, true));
     tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.r27));
-    tr.appendChild(mkCell(fmt(p.rs10, 1), false, true));
-    tr.appendChild(mkCell(fmt(p.t10, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.rs10, 0), false, true));
+    tr.appendChild(mkCell(fmt(p.t10, 0), false, true));
     tr.appendChild(mkOvr(p.rtg));
     tb.appendChild(tr);
   });
@@ -1405,10 +1403,11 @@ function buildAllStarConferenceCard(conf) {
     const sb = posB[1] ? (POS_ORDER[posB[1]] || 9) : pb;
     if (sa !== sb) return sa - sb;
 
-    const ha = parseHeightInches(a.ht);
-    const hb = parseHeightInches(b.ht);
-    if (ha !== hb) return ha - hb;
-    if (a.wt && b.wt && a.wt !== b.wt) return a.wt - b.wt;
+    // Position Guide proximity tiebreaker for identical primary & secondary positions
+    const targetPos = posA[0];
+    const da = guideDistanceForPos(a.player, targetPos);
+    const db = guideDistanceForPos(b.player, targetPos);
+    if (da !== db) return da - db;
 
     return b.r27 - a.r27;
   });
@@ -1522,7 +1521,6 @@ function drawTeam() {
   const sheet = teamSheets[sKey];
   if (!sheet) return;
   const showGames = document.getElementById('tm-show-games').checked;
-  const primaryOnly = document.getElementById('tm-primary-only').checked;
   const rosterFilter = document.getElementById('tm-roster-filter').value;
   document.getElementById('main-wrap').classList.toggle('wide-view', showGames || lastTab === 'guide' || lastTab === 'standings');
 
@@ -1535,10 +1533,10 @@ function drawTeam() {
   document.getElementById('tm-head').textContent = (TEAM_LIST[idx] || 'Team Roster') + ' (' + rec.w + '-' + rec.l + ')';
   document.getElementById('tm-meta').textContent = activePlayers.length + ' Active' + (departedCount ? ' · ' + departedCount + ' Departed' : '');
 
-  // Starting 5 excludes departed players and uses Position Guide fallback
+  // Starting 5: Primary position only, excluding departed players, Position Guide fallback
   const s5Box = document.getElementById('tm-s5');
   s5Box.innerHTML = '';
-  const s5Map = pickOptimalFive(activePlayers, 'rtg', primaryOnly, true);
+  const s5Map = pickOptimalFive(activePlayers, 'rtg', true, true);
   POS_KEYS.forEach(pk => {
     const p = s5Map[pk];
     const d = document.createElement('div');
@@ -1555,7 +1553,6 @@ function drawTeam() {
 
   const filteredPlayers = rosterFilter === 'all' ? sheet.players.slice() : activePlayers.slice();
   const players = filteredPlayers.sort((a, b) => {
-    if (rosterFilter === 'all' && a.departed !== b.departed) return a.departed ? 1 : -1;
     const k = teamSort.col;
     if (k === 'name') return teamSort.asc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
     const av = (a[k] === null || a[k] === undefined) ? (teamSort.asc ? 99999 : -99999) : a[k];
@@ -1568,13 +1565,14 @@ function drawTeam() {
   const baseCols = [
     { lbl: 'Player', key: 'name' },
     { lbl: 'Pos', key: null },
+    { lbl: 'Ht', key: null },
+    { lbl: 'Wt', key: null },
     { lbl: 'Age', key: 'age' },
     { lbl: 'Live Rating', key: 'rtg' },
     { lbl: '26-27 Rating', key: 'r27' },
     { lbl: 'W&A', key: 'wa' },
     { lbl: 'Age Adj', key: 'hAdj' },
     { lbl: 'Regular Season', key: 'rs10' },
-    { lbl: 'Season Total', key: 't10' },
     { lbl: 'Game Avg', key: 'avg' }
   ];
   let hHtml = '<tr>';
@@ -1597,6 +1595,7 @@ function drawTeam() {
 
   tb.innerHTML = '';
   players.forEach(p => {
+    const meta = playerMeta[p.name] || {};
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.name);
     const tdN = document.createElement('td');
@@ -1605,21 +1604,16 @@ function drawTeam() {
     b.textContent = p.name;
     if (p.departed) b.className = 'txt-departed';
     tdN.appendChild(b);
-    if (p.departed) {
-      const badge = document.createElement('span');
-      badge.className = 'departed-badge';
-      badge.textContent = 'Departed';
-      tdN.appendChild(badge);
-    }
     tr.appendChild(tdN);
     tr.appendChild(mkCell(getPosLabel(p.name), false, true));
+    tr.appendChild(mkCell(meta.ht || '-', false, true));
+    tr.appendChild(mkCell(meta.wt ? Math.round(meta.wt) : '-', false, true));
     tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.rtg));
     tr.appendChild(mkOvr(p.r27));
     tr.appendChild(mkCell(fmt(p.wa, 1), false, true));
     tr.appendChild(mkCell(fmt(p.hAdj, 1), false, true));
-    tr.appendChild(mkCell(fmt(p.rs10, 1), false, true));
-    tr.appendChild(mkCell(fmt(p.t10, 1), false, true));
+    tr.appendChild(mkCell(fmt(p.rs10, 0), false, true));
     tr.appendChild(mkCell(p.avg !== null ? p.avg.toFixed(1) : '-', false, true));
 
     if (showGames) {
@@ -1643,10 +1637,22 @@ function drawPos() {
   const pk = document.getElementById('sel-pos').value;
   const primaryOnly = document.getElementById('pos-primary-only').checked;
   const tb = document.getElementById('tb-pos');
+
   let list = (posData[pk] || []).slice();
-  if (primaryOnly) {
+  if (!primaryOnly) {
+    const seen = new Set(list.map(x => x.player));
+    totPlayers.forEach(tp => {
+      const posList = playerPositions[tp.player] || [];
+      if (posList.indexOf(pk) !== -1 && !seen.has(tp.player)) {
+        seen.add(tp.player);
+        list.push({ rk: tp.liveRk || 999, player: tp.player, rtg: tp.rtg });
+      }
+    });
+    list.sort((a, b) => (b.rtg || 0) - (a.rtg || 0));
+  } else {
     list = list.filter(p => (playerPositions[p.player] || [])[0] === pk);
   }
+
   document.getElementById('pos-head').textContent = pk + ' Rankings (' + list.length + ' Players' + (primaryOnly ? ' · Primary Only' : '') + ')';
   tb.innerHTML = '';
   list.forEach((p, i) => {
@@ -1656,7 +1662,7 @@ function drawPos() {
     const tr = document.createElement('tr');
     tr.onclick = () => openProfile(p.player);
     tr.appendChild(mkCell(i + 1, true, true));
-    tr.appendChild(mkCell('#' + p.rk, false, true));
+    tr.appendChild(mkCell(tp && tp.liveRk ? '#' + tp.liveRk : '#' + p.rk, false, true));
     tr.appendChild(mkCell(p.player, true, false));
     tr.appendChild(mkCell(tp ? tp.team : (bp ? bp.team : '-'), false, true));
     tr.appendChild(mkCell(getPosLabel(p.player), false, true));
@@ -1758,8 +1764,8 @@ function openProfile(name) {
   seasons.forEach(s => {
     const box = document.createElement('div'); box.className = 's-box';
     box.innerHTML = '<h4>' + s[0] + '</h4>' +
-      '<div class="seg-row"><span>Regular Season</span><span>' + fmt(s[1], 1) + '</span></div>' +
-      '<div class="seg-row"><span>Season Total</span><span>' + fmt(s[2], 1) + '</span></div>' +
+      '<div class="seg-row"><span>Regular Season</span><span>' + fmt(s[1], 0) + '</span></div>' +
+      '<div class="seg-row"><span>Season Total</span><span>' + fmt(s[2], 0) + '</span></div>' +
       '<div class="seg-row"><span>Season Rating</span><span>' + (s[3] !== null ? Math.round(s[3]) + ' (' + s[3].toFixed(2) + ')' : '-') + '</span></div>';
     sGrid.appendChild(box);
   });
