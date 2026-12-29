@@ -104,7 +104,6 @@
   tbody tr:hover td { background: var(--hover); }
   tbody tr { cursor: pointer; }
 
-  /* Standings tier separators */
   tr.sep-playoffs td { border-bottom: 2px solid var(--green); }
   tr.sep-playin td { border-bottom: 2px solid var(--accent); }
   tr.sep-bottom td { border-top: 2px dashed var(--red); }
@@ -199,7 +198,7 @@
 
   .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding: 16px; }
   .g-term { background: var(--s5-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-  .g-term h3 { margin: 0 0 6px 0; font-size: 15px; color: var(--accent); }
+  .g-term h3 { margin: 0 0 6px 0; font-size: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
   .g-term p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
   .g-term .formula { margin-top: 8px; background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 5px; font-family: Consolas, monospace; font-size: 12.5px; color: var(--muted); }
 </style>
@@ -548,7 +547,7 @@
         <div class="g-term">
           <h3>All-Star Selection Rules</h3>
           <p><strong>Starters (5):</strong> Best 1 PG, 1 SG, 1 SF, 1 PF, 1 C using <em>primary position only</em>.<br>
-             <strong>Reserves (7):</strong> Next best 5 covering PG, SG, SF, PF, C using any eligible position, plus 2 wildcards able to cover distinct positions (ordered smaller position on the left, with Position Guide Ht/Wt tiebreaker).</p>
+             <strong>Reserves (7):</strong> Next best 5 covering PG, SG, SF, PF, C using any eligible position (with Position Guide Ht/Wt tiebreakers), plus 2 wildcards able to cover distinct positions.</p>
         </div>
         <div class="g-term">
           <h3>Live Rating (4-Yr Weighted)</h3>
@@ -562,6 +561,37 @@
         <div class="g-term">
           <h3>Multi-Team Players</h3>
           <p>If a player is traded or signed mid-season and appears on multiple team sheets, their BPOG and MVP-Loss totals are combined on the leaderboard, with a per-team split note shown directly beneath the total (and on hover).</p>
+        </div>
+      </div>
+
+      <div class="card-head" style="border-top:1px solid var(--border);">
+        <h2>Rating Color Tiers</h2>
+        <span style="font-size:12px;color:var(--muted);">Color coding for rating badges (generic tier labels; not official 2K gem names)</span>
+      </div>
+      <div class="glossary-grid">
+        <div class="g-term">
+          <h3><span class="ovr t90">90+</span> 90 and Above</h3>
+          <p>Purple tier — MVP-caliber / generational production.</p>
+        </div>
+        <div class="g-term">
+          <h3><span class="ovr t85">85</span> 85 – 89</h3>
+          <p>Gold tier — All-NBA / perennial All-Star level.</p>
+        </div>
+        <div class="g-term">
+          <h3><span class="ovr t80">80</span> 80 – 84</h3>
+          <p>Red tier — High-level starter / fringe All-Star.</p>
+        </div>
+        <div class="g-term">
+          <h3><span class="ovr t75">75</span> 75 – 79</h3>
+          <p>Blue tier — Solid starter / key rotation player.</p>
+        </div>
+        <div class="g-term">
+          <h3><span class="ovr t70">70</span> 70 – 74</h3>
+          <p>Green tier — Rotation / bench contributor.</p>
+        </div>
+        <div class="g-term">
+          <h3><span class="ovr t60">69-</span> Below 70</h3>
+          <p>Neutral tier — Deep bench, developmental, or small-sample rating.</p>
         </div>
       </div>
     </div>
@@ -821,7 +851,6 @@ async function parseWorkbook(arrayBuf, sourceName) {
   const playerTeamMap = {};
   const bpogMap = {};
 
-  // 1. Parse POS RNK fallback map
   const wPos = wb.Sheets['POS RNK'];
   if (wPos) {
     const rows = XLSX.utils.sheet_to_json(wPos, { header: 1, raw: true, defval: '' });
@@ -841,7 +870,6 @@ async function parseWorkbook(arrayBuf, sourceName) {
     }
   }
 
-  // 2. Parse Team Sheets 1-30
   for (let i = 1; i <= 30; i++) {
     const sName = String(i);
     const ws = wb.Sheets[sName];
@@ -929,7 +957,6 @@ async function parseWorkbook(arrayBuf, sourceName) {
     teamSheets[sName] = { hdr: hdr, players: players };
   }
 
-  // 3. Parse TOT Sheet (including multi-position, height, and weight columns)
   const wTot = wb.Sheets['TOT'];
   if (wTot) {
     const rows = XLSX.utils.sheet_to_json(wTot, { header: 1, raw: true, defval: '' });
@@ -1010,7 +1037,6 @@ async function parseWorkbook(arrayBuf, sourceName) {
     return obj;
   });
 
-  // 4. Parse Position Guide (H Sheet AA:AL)
   const wH = wb.Sheets['H'];
   if (wH) {
     const rows = XLSX.utils.sheet_to_json(wH, { header: 1, raw: true, defval: '' });
@@ -1105,7 +1131,10 @@ function guideDistanceForPos(name, targetPos) {
   if (!guideRows.length || pHt >= 999) return 9999;
 
   const r0 = guideRows[0] || [];
-  const colIdx = r0.findIndex(v => str(v).toUpperCase() === targetPos);
+  let colIdx = r0.findIndex(v => str(v).toUpperCase() === targetPos);
+  if (colIdx === -1) {
+    colIdx = r0.findIndex(v => str(v).toUpperCase().split(/[\/,\s-]+/).includes(targetPos));
+  }
   if (colIdx === -1) return 9999;
 
   let bestRow = null;
@@ -1126,53 +1155,104 @@ function guideDistanceForPos(name, targetPos) {
   return bestHtDiff * 100 + wtDiff;
 }
 
+function assignmentGuidePenalty(assignMap) {
+  const getName = p => p.player || p.name;
+  let total = 0;
+  POS_KEYS.forEach(pk => {
+    const p = assignMap[pk];
+    if (p) total += guideDistanceForPos(getName(p), pk);
+  });
+  return total;
+}
+
 function pickOptimalFive(pool, ratingKey, primaryOnly, useGuideFallback) {
+  const getName = p => p.player || p.name;
   const candByPos = {};
   POS_KEYS.forEach(pk => {
     candByPos[pk] = pool
-      .filter(p => getEligiblePositions(p.player || p.name, primaryOnly).indexOf(pk) !== -1)
+      .filter(p => getEligiblePositions(getName(p), primaryOnly).indexOf(pk) !== -1)
       .sort((a, b) => (b[ratingKey] || -999) - (a[ratingKey] || -999))
       .slice(0, 8);
   });
 
-  let bestScore = -1, bestAssign = {};
-  const used = new Set();
-  const cur = {};
+  function solveEligible(lockedMap) {
+    const lockedNames = new Set(Object.values(lockedMap).map(getName));
+    let bestScore = -1;
+    let bestPenalty = Infinity;
+    let bestAssign = Object.assign({}, lockedMap);
+    const used = new Set(lockedNames);
+    const cur = Object.assign({}, lockedMap);
 
-  function dfs(idx, score) {
-    if (idx === 5) {
-      if (score > bestScore) { bestScore = score; bestAssign = Object.assign({}, cur); }
-      return;
+    function dfs(idx, score, penalty) {
+      if (idx === 5) {
+        if (score > bestScore || (score === bestScore && penalty < bestPenalty)) {
+          bestScore = score;
+          bestPenalty = penalty;
+          bestAssign = Object.assign({}, cur);
+        }
+        return;
+      }
+      const pk = POS_KEYS[idx];
+      if (cur[pk]) {
+        dfs(idx + 1, score + (cur[pk][ratingKey] || 0), penalty + guideDistanceForPos(getName(cur[pk]), pk));
+        return;
+      }
+      const list = candByPos[pk];
+      let tried = false;
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        const nm = getName(p);
+        if (used.has(nm)) continue;
+        tried = true;
+        used.add(nm);
+        cur[pk] = p;
+        dfs(idx + 1, score + (p[ratingKey] || 0), penalty + guideDistanceForPos(nm, pk));
+        used.delete(nm);
+        delete cur[pk];
+      }
+      if (!tried) dfs(idx + 1, score, penalty + 9999);
     }
-    const pk = POS_KEYS[idx];
-    const list = candByPos[pk];
-    let tried = false;
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i];
-      const nm = p.player || p.name;
-      if (used.has(nm)) continue;
-      tried = true;
-      used.add(nm); cur[pk] = p;
-      dfs(idx + 1, score + (p[ratingKey] || 0));
-      used.delete(nm); delete cur[pk];
-    }
-    if (!tried) dfs(idx + 1, score);
+
+    dfs(0, 0, 0);
+    return bestAssign;
   }
-  dfs(0, 0);
+
+  let bestAssign = solveEligible({});
 
   if (useGuideFallback) {
-    POS_KEYS.forEach(pk => {
-      if (bestAssign[pk]) return;
-      const fallbackPool = pool
-        .filter(p => !Object.values(bestAssign).some(x => (x.player || x.name) === (p.player || p.name)))
-        .sort((a, b) => {
-          const da = guideDistanceForPos(a.player || a.name, pk);
-          const db = guideDistanceForPos(b.player || b.name, pk);
-          return (da - db) || ((b[ratingKey] || 0) - (a[ratingKey] || 0));
-        });
-      if (fallbackPool.length) bestAssign[pk] = fallbackPool[0];
-    });
+    const missingPos = POS_KEYS.filter(pk => !bestAssign[pk]);
+    if (missingPos.length) {
+      const locked = {};
+      const usedFallback = new Set();
+
+      missingPos.forEach(pk => {
+        const candidates = pool
+          .filter(p => !usedFallback.has(getName(p)))
+          .sort((a, b) => {
+            const da = guideDistanceForPos(getName(a), pk);
+            const db = guideDistanceForPos(getName(b), pk);
+            return (da - db) || ((b[ratingKey] || 0) - (a[ratingKey] || 0));
+          });
+        if (candidates.length) {
+          const chosen = candidates[0];
+          locked[pk] = chosen;
+          usedFallback.add(getName(chosen));
+        }
+      });
+
+      bestAssign = solveEligible(locked);
+
+      POS_KEYS.forEach(pk => {
+        if (bestAssign[pk]) return;
+        const usedNames = new Set(Object.values(bestAssign).map(getName));
+        const rem = pool
+          .filter(p => !usedNames.has(getName(p)))
+          .sort((a, b) => guideDistanceForPos(getName(a), pk) - guideDistanceForPos(getName(b), pk));
+        if (rem.length) bestAssign[pk] = rem[0];
+      });
+    }
   }
+
   return bestAssign;
 }
 
@@ -1373,12 +1453,12 @@ function buildAllStarConferenceCard(conf) {
   const startersMap = pickOptimalFive(pool, 'r27', true, false);
   const selected = new Set(Object.values(startersMap).map(p => p.player));
 
-  // Next 5 reserves: Any eligible position covering PG/SG/SF/PF/C
+  // Reserves (5): Any eligible position covering PG/SG/SF/PF/C with Position Guide tiebreakers
   const remAfterStart = pool.filter(p => !selected.has(p.player));
   const reservesMap = pickOptimalFive(remAfterStart, 'r27', false, false);
   Object.values(reservesMap).forEach(p => selected.add(p.player));
 
-  // Last 2 wildcards: Distinct positions, smaller/lighter player on the left
+  // Last 2 wildcards: Distinct positions, ordered by position + Position Guide Ht/Wt tiebreaker
   const remAfterRes = pool.filter(p => !selected.has(p.player));
   const wildcards = [];
   if (remAfterRes.length > 0) {
@@ -1403,10 +1483,8 @@ function buildAllStarConferenceCard(conf) {
     const sb = posB[1] ? (POS_ORDER[posB[1]] || 9) : pb;
     if (sa !== sb) return sa - sb;
 
-    // Position Guide proximity tiebreaker for identical primary & secondary positions
-    const targetPos = posA[0];
-    const da = guideDistanceForPos(a.player, targetPos);
-    const db = guideDistanceForPos(b.player, targetPos);
+    const da = guideDistanceForPos(a.player, posA[0]);
+    const db = guideDistanceForPos(b.player, posB[0]);
     if (da !== db) return da - db;
 
     return b.r27 - a.r27;
@@ -1436,14 +1514,12 @@ function buildAllStarConferenceCard(conf) {
     return d;
   };
 
-  // Starters
   const sSec = document.createElement('div'); sSec.className = 'as-section';
   sSec.innerHTML = '<div class="as-label">Starters</div>';
   const sGrid = document.createElement('div'); sGrid.className = 'as-starters';
   POS_KEYS.forEach(pk => sGrid.appendChild(mkAsCard(startersMap[pk], pk, true)));
   sSec.appendChild(sGrid); card.appendChild(sSec);
 
-  // Reserves (5 above, 2 centered below — single "Reserves" label)
   const rSec = document.createElement('div'); rSec.className = 'as-section';
   rSec.innerHTML = '<div class="as-label">Reserves</div>';
   const rGrid = document.createElement('div'); rGrid.className = 'as-reserves';
@@ -1533,7 +1609,6 @@ function drawTeam() {
   document.getElementById('tm-head').textContent = (TEAM_LIST[idx] || 'Team Roster') + ' (' + rec.w + '-' + rec.l + ')';
   document.getElementById('tm-meta').textContent = activePlayers.length + ' Active' + (departedCount ? ' · ' + departedCount + ' Departed' : '');
 
-  // Starting 5: Primary position only, excluding departed players, Position Guide fallback
   const s5Box = document.getElementById('tm-s5');
   s5Box.innerHTML = '';
   const s5Map = pickOptimalFive(activePlayers, 'rtg', true, true);
