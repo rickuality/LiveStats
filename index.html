@@ -142,7 +142,6 @@
   body:not(.light) .t80 { color: #fca5a5; } body:not(.light) .t75 { color: #93c5fd; }
   body:not(.light) .t70 { color: #86efac; }
 
-  /* 2K27-style Starting 5 cards */
   .s5-wrap { padding: 14px 16px; background: var(--s5-bg); border-bottom: 1px solid var(--border); }
   .s5-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
   .s5-title { font-size: 14px; font-weight: 700; color: var(--text); }
@@ -160,7 +159,6 @@
   .s5-fit { font-size: 11px; font-weight: 700; margin-top: 6px; color: var(--green); }
   .s5-fit.fit-alt { color: var(--accent); }
 
-  /* Compact game-log strip */
   .log-strip { display: flex; align-items: center; gap: 3px; max-width: 560px; overflow-x: auto; padding: 2px 0; }
   .log-pip {
     display: inline-flex; align-items: center; justify-content: center;
@@ -171,14 +169,12 @@
   .log-pip.mvploss { background: rgba(56,189,248,0.22); border-color: var(--blue); color: var(--blue); }
   .log-summary { font-size: 11.5px; color: var(--muted); }
 
-  /* Power Rankings KPI strip */
   .pwr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .pwr-kpi { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 15px; }
   .pwr-kpi small { font-size: 10.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .pwr-kpi strong { display: block; font-size: 16px; margin-top: 4px; }
   .pwr-kpi span { font-size: 11.5px; color: var(--accent); }
 
-  /* Head-to-Head Compare */
   .h2h-pickers {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: 12px; align-items: center; margin-bottom: 16px;
@@ -189,7 +185,6 @@
   .h2h-left { text-align: center; font-weight: 700; }
   .h2h-right { text-align: center; font-weight: 700; }
   .h2h-win { color: var(--green) !important; font-weight: 800; }
-  .h2h-hdr-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
   .as-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
   .as-section:last-child { border-bottom: none; }
@@ -356,13 +351,14 @@
       </select>
       <select id="s-mvp" onchange="drawMvp()">
         <option value="r27">Sort by 2026-27 Season Rating</option>
+        <option value="avgScore">Sort by AVG Season Score</option>
         <option value="rs10">Sort by Season Score</option>
       </select>
     </div>
     <div class="card">
       <div class="card-head">
         <h2>2026-27 Current Season Awards Race</h2>
-        <span style="font-size:12px;color:var(--muted);">Based strictly on the 2026-27 season</span>
+        <span style="font-size:12px;color:var(--muted);">Includes GP, Team GP (missed games), and AVG per game played</span>
       </div>
       <div class="scroll">
         <table>
@@ -376,12 +372,15 @@
               <th class="c">Wt</th>
               <th class="c">Age</th>
               <th class="c">26-27 Rating</th>
+              <th class="c">GP</th>
+              <th class="c">Team GP</th>
               <th class="c">Season Score</th>
+              <th class="c">AVG</th>
               <th class="c">Live 4-Yr Rating</th>
             </tr>
           </thead>
           <tbody id="tb-mvp">
-            <tr><td colspan="10" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
+            <tr><td colspan="13" class="c" style="padding:30px;color:var(--muted);">Load data to view.</td></tr>
           </tbody>
         </table>
       </div>
@@ -671,8 +670,8 @@
           <div class="formula">PTS + REB + AST + STL + BLK − TOV − PF +/−</div>
         </div>
         <div class="g-term">
-          <h3>Season Score</h3>
-          <p>Cumulative regular-season box-score production across the 2026-27 campaign (used in the MVP Race alongside 26-27 Rating).</p>
+          <h3>Season Score &amp; AVG</h3>
+          <p>Cumulative 2026-27 box-score total. <strong>AVG</strong> divides Season Score by games played (GP), with Team GP shown alongside missed games.</p>
         </div>
         <div class="g-term">
           <h3>BPOG (Best Player of the Game)</h3>
@@ -697,8 +696,8 @@
           <div class="formula">Weights: 23-24 (1) · 24-25 (3) · 25-26 (6) · 26-27 (10)</div>
         </div>
         <div class="g-term">
-          <h3>Power Score</h3>
-          <p>Team-level power metric calculated by summing the live Age-Adjusted scores of <strong>active</strong> players only (departed/former players excluded).</p>
+          <h3>Power Score &amp; Game Teams</h3>
+          <p>Team Power Score sums active players' live Age-Adjusted ratings. Single-game logs (such as Bottom 10) attribute each game to the team sheet where that game occurred, preserving pre-trade franchises and multi-team splits.</p>
         </div>
       </div>
 
@@ -799,6 +798,7 @@ const POS_ORDER = { PG: 1, SG: 2, SF: 3, PF: 4, C: 5 };
 let totPlayers = [], teamSheets = {}, posData = { PG:[], SG:[], SF:[], PF:[], C:[] }, guideRows = [];
 let playerPositions = {}, playerMeta = {}, departedNames = new Set();
 let bpogList = [], bpogByPlayer = {}, top10Games = [], bot10Games = [], teamRecords = {};
+let playerGameTeams = {}, playerGpStats = {};
 let totSort = { col: 'liveRk', asc: true };
 let teamSort = { col: 'rtg', asc: false };
 let lastTab = 'tot';
@@ -978,9 +978,11 @@ async function parseWorkbook(arrayBuf, sourceName) {
   totPlayers = []; teamSheets = {}; posData = { PG:[], SG:[], SF:[], PF:[], C:[] }; guideRows = [];
   playerPositions = {}; playerMeta = {}; departedNames = new Set();
   bpogList = []; bpogByPlayer = {}; top10Games = []; bot10Games = []; teamRecords = {};
+  playerGameTeams = {}; playerGpStats = {};
 
   const playerTeamMap = {};
   const bpogMap = {};
+  const sheetGameLogEntries = []; // { player, team, game, gNum, val }
 
   const wPos = wb.Sheets['POS RNK'];
   if (wPos) {
@@ -1025,6 +1027,9 @@ async function parseWorkbook(arrayBuf, sourceName) {
       const departed = tagMap[nameAddr] === 'departed';
       if (departed) departedNames.add(name);
 
+      if (!playerGameTeams[name]) playerGameTeams[name] = {};
+      if (!playerGpStats[name]) playerGpStats[name] = { gp: 0, teams: new Set(), seenSlots: new Set() };
+
       const gameSlots = {};
       let bpogCnt = 0, mvpLossCnt = 0, bestGame = null;
       for (let c = 34; c < hdr.length; c++) {
@@ -1035,11 +1040,25 @@ async function parseWorkbook(arrayBuf, sourceName) {
           const addr = XLSX.utils.encode_cell({ r: r, c: c });
           const tag = tagMap[addr] || '';
           const vInt = Math.round(num(val));
-          gameSlots[gLbl] = { val: vInt, tag: tag };
+          gameSlots[gLbl] = { val: vInt, tag: tag, team: tAbbr };
           if (!bestGame || vInt > bestGame.val) bestGame = { val: vInt, tag: tag, game: gLbl };
           if (/^G\d+$/i.test(gLbl)) {
             rsGamesPlayed[gLbl] = true;
             if (tag === 'bpog') rsGameWon[gLbl] = true;
+            // Store per-game team attribution (handles trades & duplicate G# across teams)
+            const slotKey = tAbbr + ':' + gLbl.toUpperCase();
+            if (!playerGpStats[name].seenSlots.has(slotKey)) {
+              playerGpStats[name].seenSlots.add(slotKey);
+              playerGpStats[name].gp++;
+              playerGpStats[name].teams.add(tAbbr);
+            }
+            const gKey = gLbl.toUpperCase();
+            if (!playerGameTeams[name][gKey]) playerGameTeams[name][gKey] = [];
+            if (playerGameTeams[name][gKey].indexOf(tAbbr) === -1) playerGameTeams[name][gKey].push(tAbbr);
+
+            sheetGameLogEntries.push({
+              player: name, team: tAbbr, game: gLbl, gNum: gameNum(gLbl), pts: vInt
+            });
           }
           if (tag === 'bpog') bpogCnt++;
           else if (tag === 'mvploss') mvpLossCnt++;
@@ -1090,7 +1109,7 @@ async function parseWorkbook(arrayBuf, sourceName) {
       if (rsGameWon[gLbl]) tWins++;
       else tLosses++;
     });
-    teamRecords[tAbbr] = { w: tWins, l: tLosses };
+    teamRecords[tAbbr] = { w: tWins, l: tLosses, gp: Object.keys(rsGamesPlayed).length };
     teamSheets[sName] = { hdr: hdr, players: players };
   }
 
@@ -1119,6 +1138,13 @@ async function parseWorkbook(arrayBuf, sourceName) {
       const wt = wtColIdx !== -1 ? (num(c[wtColIdx]) || 0) : 0;
       playerMeta[name] = { ht: ht, wt: wt };
 
+      const rs10Val = isNaN(num(c[28])) ? null : num(c[28]);
+      const gpStat = playerGpStats[name];
+      const gp = gpStat ? gpStat.gp : 0;
+      const teamArr = gpStat ? Array.from(gpStat.teams) : [];
+      const teamGp = teamArr.reduce((sum, t) => sum + ((teamRecords[t] && teamRecords[t].gp) || 0), 0);
+      const avgScore = (rs10Val !== null && gp > 0) ? (rs10Val / gp) : null;
+
       totPlayers.push({
         liveRk: null,
         s27Rk: null,
@@ -1133,7 +1159,10 @@ async function parseWorkbook(arrayBuf, sourceName) {
         rs1: c[7], t1: c[12], r24: isNaN(num(c[13])) ? null : num(c[13]),
         rs3: c[14], t3: c[19], r25: isNaN(num(c[20])) ? null : num(c[20]),
         rs6: c[21], t6: c[26], r26: isNaN(num(c[27])) ? null : num(c[27]),
-        rs10: isNaN(num(c[28])) ? null : num(c[28]),
+        rs10: rs10Val,
+        gp: gp,
+        teamGp: teamGp,
+        avgScore: avgScore,
         t10: isNaN(num(c[33])) ? null : num(c[33]),
         r27: isNaN(num(c[34])) ? null : num(c[34])
       });
@@ -1143,16 +1172,20 @@ async function parseWorkbook(arrayBuf, sourceName) {
         if (!/^G\d+$/i.test(gLbl)) continue;
         const val = num(c[col]);
         if (isNaN(val)) continue;
-        allGames.push({ player: name, team: playerTeamMap[name] || '-', game: gLbl, gNum: gameNum(gLbl), pts: Math.round(val) });
+        const gKey = gLbl.toUpperCase();
+        const gTeams = (playerGameTeams[name] && playerGameTeams[name][gKey]) || [];
+        const gTeam = gTeams.length ? gTeams.join('/') : (playerTeamMap[name] || '-');
+        allGames.push({ player: name, team: gTeam, game: gLbl, gNum: gameNum(gLbl), pts: Math.round(val) });
       }
     }
 
-    if (allGames.length > 0) {
-      const desc = allGames.slice().sort((a, b) => (b.pts - a.pts) || (a.gNum - b.gNum));
+    const gameSource = allGames.length ? allGames : sheetGameLogEntries;
+    if (gameSource.length > 0) {
+      const desc = gameSource.slice().sort((a, b) => (b.pts - a.pts) || (a.gNum - b.gNum));
       const topCutoff = desc[Math.min(9, desc.length - 1)].pts;
       top10Games = desc.filter(g => g.pts >= topCutoff);
 
-      const asc = allGames.slice().sort((a, b) => (a.pts - b.pts) || (a.gNum - b.gNum));
+      const asc = gameSource.slice().sort((a, b) => (a.pts - b.pts) || (a.gNum - b.gNum));
       const botCutoff = asc[Math.min(9, asc.length - 1)].pts;
       bot10Games = asc.filter(g => g.pts <= botCutoff);
     }
@@ -1425,7 +1458,7 @@ function drawMvp() {
   let list = totPlayers.filter(p => (p.r27 !== null || p.rs10 !== null)
     && (!q || p.player.toLowerCase().indexOf(q) !== -1)
     && matchRegionFilter(p.team, conf, div));
-  list.sort((a, b) => (b[s] || -999) - (a[s] || -999));
+  list.sort((a, b) => (b[s] ?? -99999) - (a[s] ?? -99999));
   tb.innerHTML = '';
   list.slice(0, 200).forEach((p, i) => {
     const meta = playerMeta[p.player] || {};
@@ -1439,7 +1472,15 @@ function drawMvp() {
     tr.appendChild(mkCell(meta.wt ? Math.round(meta.wt) : '-', false, true));
     tr.appendChild(mkCell(p.age || '-', false, true));
     tr.appendChild(mkOvr(p.r27));
+    tr.appendChild(mkCell(p.gp || 0, false, true));
+
+    const missed = p.teamGp > 0 ? Math.max(0, p.teamGp - p.gp) : 0;
+    const tdTgp = document.createElement('td'); tdTgp.className = 'c';
+    tdTgp.innerHTML = (p.teamGp || '-') + (p.teamGp > 0 ? '<span class="split-hint">-' + missed + ' missed</span>' : '');
+    tr.appendChild(tdTgp);
+
     tr.appendChild(mkCell(fmt(p.rs10, 0), false, true));
+    tr.appendChild(mkCell(p.avgScore !== null ? p.avgScore.toFixed(1) : '-', true, true));
     tr.appendChild(mkOvr(p.rtg));
     tb.appendChild(tr);
   });
@@ -2047,6 +2088,7 @@ function drawH2H() {
     ['W&A Score', fmt(pA.wa, 1), fmt(pB.wa, 1), pA.wa, pB.wa, true],
     ['Age-Adjusted', fmt(pA.hAdj, 1), fmt(pB.hAdj, 1), pA.hAdj, pB.hAdj, true],
     ['Season Score', fmt(pA.rs10, 0), fmt(pB.rs10, 0), pA.rs10 ?? -99999, pB.rs10 ?? -99999, true],
+    ['AVG / GP', pA.avgScore !== null ? pA.avgScore.toFixed(1) : '-', pB.avgScore !== null ? pB.avgScore.toFixed(1) : '-', pA.avgScore ?? -999, pB.avgScore ?? -999, true],
     ['2023-24 Rating', pA.r24 !== null ? pA.r24.toFixed(2) : '-', pB.r24 !== null ? pB.r24.toFixed(2) : '-', pA.r24 ?? -999, pB.r24 ?? -999, true],
     ['2024-25 Rating', pA.r25 !== null ? pA.r25.toFixed(2) : '-', pB.r25 !== null ? pB.r25.toFixed(2) : '-', pA.r25 ?? -999, pB.r25 ?? -999, true],
     ['2025-26 Rating', pA.r26 !== null ? pA.r26.toFixed(2) : '-', pB.r26 !== null ? pB.r26.toFixed(2) : '-', pA.r26 ?? -999, pB.r26 ?? -999, true]
